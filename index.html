@@ -1,0 +1,3533 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F7F6F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111315" media="(prefers-color-scheme: dark)">
+<title>출근 기록표</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="출근 기록표">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  :root {
+    --paper: #F7F6F2;
+    --card: #FFFDF9;
+    --card-2: #F0EEE6;
+    --ink: #191C18;
+    --ink-2: #666B62;
+    --ink-3: #9A9E92;
+    --rule: #E2DFD4;
+    --rule-2: #C9C5B7;
+    --stamp: #15803D;
+    --stamp-strong: #0E5C2B;
+    --stamp-bg: #EAF3EC;
+    --stamp-line: rgba(21, 128, 61, .28);
+    --danger: #B3261E;
+    --danger-bg: #FBEAE8;
+    --sat-bg: rgba(37, 99, 235, .045);
+    --sun-bg: rgba(200, 38, 38, .05);
+    --sat-ink: #2563EB;
+    --sun-ink: #C02626;
+    --shadow: 0 1px 0 rgba(28, 25, 15, .03), 0 10px 24px -18px rgba(40, 38, 25, .5);
+    --radius: 14px;
+    --heat1: rgba(21, 128, 61, .09);
+    --heat2: rgba(21, 128, 61, .19);
+    --heat3: rgba(21, 128, 61, .32);
+    --heat4: rgba(21, 128, 61, .47);
+    --sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #111315;
+      --card: #191C1D;
+      --card-2: #202426;
+      --ink: #EDEFEA;
+      --ink-2: #9DA399;
+      --ink-3: #6C736B;
+      --rule: #292D2E;
+      --rule-2: #3A4041;
+      --stamp: #4ADE80;
+      --stamp-strong: #86EFAC;
+      --stamp-bg: rgba(74, 222, 128, .11);
+      --stamp-line: rgba(74, 222, 128, .32);
+      --danger: #F87171;
+      --danger-bg: rgba(248, 113, 113, .12);
+      --sat-bg: rgba(96, 165, 250, .07);
+      --sun-bg: rgba(248, 113, 113, .07);
+      --sat-ink: #93C5FD;
+      --sun-ink: #FCA5A5;
+      --shadow: 0 1px 0 rgba(255, 255, 255, .02), 0 14px 30px -22px rgba(0, 0, 0, .9);
+      --heat1: rgba(74, 222, 128, .12);
+      --heat2: rgba(74, 222, 128, .22);
+      --heat3: rgba(74, 222, 128, .34);
+      --heat4: rgba(74, 222, 128, .48);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--paper);
+    background-image: repeating-linear-gradient(to bottom, transparent 0 27px, rgba(122, 116, 92, .05) 27px 28px);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body { background-image: repeating-linear-gradient(to bottom, transparent 0 27px, rgba(255, 255, 255, .025) 27px 28px); }
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--stamp);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  .sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    max-width: 100%;
+    padding: max(16px, env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  }
+
+  /* ---------- header ---------- */
+
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .brandrow {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .brand { min-width: 0; }
+
+  .kicker {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: .22em;
+    color: var(--ink-3);
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 5px 0 0;
+    font-size: 28px;
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -.035em;
+    color: var(--ink);
+  }
+
+  .folio {
+    flex: none;
+    margin: 0;
+    padding-top: 4px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: .1em;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  .monthbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 10px 0 11px;
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--rule-2);
+  }
+
+  .mlabel {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .navbtn {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--rule-2);
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--ink-2);
+    font-size: 10px;
+    transition: background .15s ease, transform .1s ease;
+  }
+
+  .navbtn:active { background: var(--card-2); transform: scale(.94); }
+
+  .todaybtn {
+    flex: none;
+    height: 34px;
+    padding: 0 13px;
+    border: 1px solid var(--rule-2);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--ink-2);
+    font-size: 12.5px;
+    font-weight: 650;
+  }
+
+  .todaybtn:active { background: var(--card-2); }
+
+  /* ---------- monthly board ---------- */
+
+  .board {
+    min-width: 0;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .board-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
+    padding: 14px 16px 10px;
+    border-bottom: 1.5px solid var(--rule-2);
+  }
+
+  .board-head h2 {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    color: var(--ink-2);
+  }
+
+  .total {
+    margin: 0;
+    flex: none;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  .total b {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--stamp);
+  }
+
+  .workers {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+
+  .wrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 11px 14px 11px 16px;
+    border-bottom: 1px dotted var(--rule-2);
+  }
+
+  .wrow:last-child { border-bottom: 0; }
+
+  .widx {
+    flex: none;
+    width: 18px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--ink-3);
+    letter-spacing: .02em;
+  }
+
+  .dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+
+  .wname {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15px;
+    font-weight: 650;
+    color: var(--ink);
+  }
+
+  .wcount {
+    flex: none;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+
+  .wcount b {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .del {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    color: var(--ink-3);
+    font-size: 17px;
+    line-height: 1;
+  }
+
+  .del:active { background: var(--card-2); color: var(--danger); }
+
+  .confirm {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: none;
+  }
+
+  .confirm .q {
+    font-size: 11.5px;
+    color: var(--danger);
+    font-weight: 600;
+  }
+
+  .mini {
+    padding: 5px 10px;
+    border: 1px solid var(--rule-2);
+    border-radius: 8px;
+    background: var(--card);
+    font-size: 11.5px;
+    font-weight: 650;
+    color: var(--ink-2);
+  }
+
+  .mini.danger {
+    border-color: var(--danger);
+    background: var(--danger);
+    color: #FFF;
+  }
+
+  .empty-row {
+    padding: 20px 16px;
+    font-size: 12.5px;
+    color: var(--ink-3);
+    text-align: center;
+    list-style: none;
+  }
+
+  /* add form */
+
+  .addwrap {
+    padding: 12px 14px 14px;
+    border-top: 1px solid var(--rule);
+    background: var(--card-2);
+  }
+
+  .add-toggle {
+    width: 100%;
+    height: 42px;
+    border: 1px dashed var(--rule-2);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 13.5px;
+    font-weight: 650;
+    letter-spacing: .01em;
+  }
+
+  .add-toggle:active { background: var(--card); }
+
+  .add-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .field { display: flex; gap: 8px; min-width: 0; }
+
+  .field input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 13px;
+    border: 1px solid var(--rule-2);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+  }
+
+  .field input[type="text"]::placeholder { color: var(--ink-3); }
+
+  .field input[type="text"]:focus {
+    outline: none;
+    border-color: var(--stamp);
+    box-shadow: 0 0 0 3px var(--stamp-bg);
+  }
+
+  .sw-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .sw-label {
+    flex: none;
+    font-size: 11.5px;
+    color: var(--ink-3);
+    font-weight: 600;
+  }
+
+  .swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .sw {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .08);
+  }
+
+  .sw[aria-pressed="true"] {
+    border-color: var(--card);
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+
+  .form-error {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--danger);
+  }
+
+  .add-actions { display: flex; gap: 8px; }
+
+  .btn-primary {
+    flex: 1;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--stamp);
+    color: #FFF;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .btn-primary { color: #0B1A10; }
+  }
+
+  .btn-primary:active { filter: brightness(.94); }
+
+  .btn-ghost {
+    flex: none;
+    padding: 0 18px;
+    height: 42px;
+    border: 1px solid var(--rule-2);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--ink-2);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* ---------- tabs ---------- */
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    min-width: 0;
+    padding: 4px;
+    background: var(--card-2);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+  }
+
+  .tab {
+    flex: 1;
+    min-width: 0;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    padding: 0 2px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    white-space: nowrap;
+    font-weight: 650;
+    color: var(--ink-3);
+    transition: color .15s ease, background .15s ease;
+  }
+
+  .tab[aria-selected="true"] {
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(20, 20, 10, .07);
+  }
+
+  /* ---------- views ---------- */
+
+  .view {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .daybar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .daylabel {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .dnum {
+    font-family: var(--mono);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -.02em;
+    white-space: nowrap;
+  }
+
+  .dwd {
+    font-size: 12px;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  .dwd.sat { color: var(--sat-ink); }
+  .dwd.sun { color: var(--sun-ink); }
+
+  /* day strip */
+
+  .strip {
+    position: relative;
+    display: flex;
+    gap: 5px;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 1px 6px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .strip::-webkit-scrollbar { display: none; }
+
+  .day {
+    flex: 0 0 auto;
+    width: 45px;
+    padding: 7px 0 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: transparent;
+    transition: background .12s ease;
+  }
+
+  .day .dn {
+    font-family: var(--mono);
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    line-height: 1.1;
+  }
+
+  .day .dw {
+    margin-top: 2px;
+    font-size: 9.5px;
+    color: var(--ink-3);
+    line-height: 1;
+  }
+
+  .day.sat .dw { color: var(--sat-ink); }
+  .day.sun .dw { color: var(--sun-ink); }
+
+  .day.today .dn { text-decoration: underline; text-underline-offset: 3px; }
+
+  .day .mark {
+    width: 4px;
+    height: 4px;
+    margin-top: 4px;
+    border-radius: 50%;
+    background: var(--stamp);
+    opacity: 0;
+  }
+
+  .day .mark.show { opacity: 1; }
+
+  .day[aria-current="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+
+  .day[aria-current="true"] .dn { color: var(--paper); }
+  .day[aria-current="true"] .dw { color: var(--paper); opacity: .6; }
+  .day[aria-current="true"] .mark { background: var(--paper); }
+
+  /* worker cards */
+
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .wcard {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    min-height: 78px;
+    padding: 14px 14px 14px 20px;
+    text-align: left;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    transition: background .15s ease, border-color .15s ease, transform .1s ease;
+  }
+
+  .wcard::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 11px;
+    bottom: 11px;
+    width: 5px;
+    border-radius: 0 3px 3px 0;
+    background: var(--c, var(--stamp));
+  }
+
+  .wcard:active { transform: scale(.985); }
+
+  .wcard.on {
+    background: var(--stamp-bg);
+    border-color: var(--stamp-line);
+  }
+
+  .wmeta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .wcard .wname {
+    flex: none;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -.015em;
+  }
+
+  .wsub {
+    font-size: 11.5px;
+    color: var(--ink-3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .wcard.on .wsub { color: var(--stamp-strong); }
+
+  /* ink stamp */
+
+  .stamp {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    min-width: 66px;
+    padding: 6px 9px;
+    border: 2px solid var(--stamp);
+    border-radius: 6px;
+    color: var(--stamp);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .16em;
+    transform: rotate(-5deg);
+    background: var(--card);
+    opacity: .95;
+  }
+
+  .stamp.off {
+    border-style: dashed;
+    border-color: var(--rule-2);
+    color: var(--ink-3);
+    font-weight: 600;
+    letter-spacing: .08em;
+    transform: none;
+    background: transparent;
+  }
+
+  .wcard.on .stamp { background: transparent; }
+
+  @keyframes stamp-down {
+    0% { transform: scale(1.55) rotate(-16deg); opacity: 0; }
+    55% { transform: scale(.95) rotate(-4deg); opacity: 1; }
+    100% { transform: scale(1) rotate(-5deg); opacity: .95; }
+  }
+
+  .stamp.drop { animation: stamp-down .34s cubic-bezier(.2, .8, .3, 1) both; }
+
+  .empty {
+    display: block;
+    width: 100%;
+    padding: 28px 16px;
+    text-align: center;
+    border: 1px dashed var(--rule-2);
+    border-radius: 14px;
+    background: transparent;
+    color: var(--ink-3);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  button.empty { color: var(--ink-2); }
+  button.empty b { color: var(--stamp); font-weight: 700; }
+
+  /* ---------- month matrix ---------- */
+
+  .table-wrap {
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .matrix {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: max-content;
+    font-family: var(--mono);
+    font-size: 12.5px;
+  }
+
+  .matrix th,
+  .matrix td {
+    padding: 0;
+    height: 44px;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .matrix thead th { height: 46px; }
+
+  .matrix th.namecol,
+  .matrix td.namecol {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    min-width: 96px;
+    max-width: 128px;
+    padding: 0 12px;
+    text-align: left;
+    background: var(--card);
+    border-right: 1px solid var(--rule-2);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    font-weight: 650;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .matrix th.namecol {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    color: var(--ink-3);
+  }
+
+  .matrix td.namecol .dot {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 7px;
+  }
+
+  .matrix th.sumcol,
+  .matrix td.sumcol {
+    position: sticky;
+    right: 0;
+    z-index: 3;
+    width: 52px;
+    min-width: 52px;
+    background: var(--card);
+    border-left: 1px solid var(--rule-2);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .matrix th.sumcol {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    color: var(--ink-3);
+  }
+
+  .matrix td.sumcol b {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--stamp);
+  }
+
+  .matrix tr:last-child td.sumcol { border-bottom: 0; }
+
+  .matrix th.daycol {
+    width: 36px;
+    min-width: 36px;
+    border-bottom: 1px solid var(--rule-2);
+    cursor: pointer;
+  }
+
+  .matrix th.daycol .dn {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    line-height: 1.1;
+  }
+
+  .matrix th.daycol .dw {
+    display: block;
+    margin-top: 1px;
+    font-size: 8.5px;
+    font-weight: 500;
+    color: var(--ink-3);
+    line-height: 1;
+  }
+
+  .matrix th.daycol.sat .dw { color: var(--sat-ink); }
+  .matrix th.daycol.sun .dw { color: var(--sun-ink); }
+  .matrix th.daycol.sat { background: var(--sat-bg); }
+  .matrix th.daycol.sun { background: var(--sun-bg); }
+
+  .matrix td.cell {
+    width: 36px;
+    min-width: 36px;
+    border-bottom: 1px solid var(--rule);
+    cursor: pointer;
+    background: transparent;
+  }
+
+  .matrix td.cell.sat { background: var(--sat-bg); }
+  .matrix td.cell.sun { background: var(--sun-bg); }
+  .matrix td.cell.on { background: var(--stamp-bg); }
+
+  .matrix tr:last-child td.cell { border-bottom: 0; }
+
+  .tick {
+    display: inline-block;
+    color: var(--stamp);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    transform: rotate(-8deg);
+  }
+
+  .hint {
+    margin: 0;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+
+  /* ---------- year summary ---------- */
+
+  .matrix.annual th.moncol,
+  .matrix.annual td.mcell,
+  .matrix.annual tfoot td.mtot {
+    width: 54px;
+    min-width: 54px;
+  }
+
+  .matrix.annual th.moncol {
+    border-bottom: 1px solid var(--rule-2);
+    background: var(--card-2);
+    cursor: pointer;
+  }
+
+  .matrix.annual th.moncol .mn {
+    display: block;
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+
+  .matrix.annual th.moncol .mt {
+    display: block;
+    margin-top: 2px;
+    font-size: 9px;
+    font-weight: 500;
+    color: var(--ink-3);
+    line-height: 1;
+  }
+
+  .matrix.annual th.moncol:active { background: var(--rule); }
+
+  .matrix.annual td.mcell {
+    border-bottom: 1px solid var(--rule);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--stamp-strong);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .matrix.annual td.mcell.lvl1 { background: var(--heat1); }
+  .matrix.annual td.mcell.lvl2 { background: var(--heat2); }
+  .matrix.annual td.mcell.lvl3 { background: var(--heat3); }
+  .matrix.annual td.mcell.lvl4 { background: var(--heat4); color: var(--stamp-strong); }
+
+  .matrix.annual tfoot td {
+    height: 36px;
+    border-top: 1.5px solid var(--rule-2);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: var(--card);
+  }
+
+  .matrix.annual tfoot td.namecol {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+
+  .matrix.annual tfoot td.sumcol b { color: var(--ink-2); font-weight: 700; }
+
+  @media (min-width: 700px) {
+    .matrix.annual th.moncol,
+    .matrix.annual td.mcell,
+    .matrix.annual tfoot td.mtot { width: 58px; min-width: 58px; }
+  }
+
+  /* ---------- date range ---------- */
+
+  .rangecard {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: 14px 14px 13px;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .rangehead {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .rfield {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .rlab {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    color: var(--ink-3);
+  }
+
+  .rfield input[type="date"] {
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    padding: 0 9px;
+    border: 1px solid var(--rule-2);
+    border-radius: 10px;
+    background: var(--card-2);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rfield input[type="date"]:focus {
+    outline: none;
+    border-color: var(--stamp);
+    box-shadow: 0 0 0 3px var(--stamp-bg);
+  }
+
+  .rdash {
+    flex: none;
+    padding-bottom: 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .chip {
+    height: 30px;
+    padding: 0 11px;
+    border: 1px solid var(--rule-2);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--ink-2);
+    font-size: 11.5px;
+    font-weight: 650;
+    transition: background .15s ease, border-color .15s ease;
+  }
+
+  .chip[aria-pressed="true"] {
+    border-color: var(--stamp-line);
+    background: var(--stamp-bg);
+    color: var(--stamp-strong);
+  }
+
+  .chip:active { background: var(--card-2); }
+
+  .range-error {
+    margin: 0;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--danger);
+  }
+
+  .range-summary {
+    display: flex;
+    align-items: stretch;
+    min-width: 0;
+    padding: 11px 0;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .rs-item {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .rs-k {
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    color: var(--ink-3);
+  }
+
+  .rs-v {
+    font-size: 12px;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .rs-v b {
+    margin-right: 1px;
+    font-family: var(--mono);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .rs-sep {
+    flex: none;
+    width: 1px;
+    background: var(--rule-2);
+  }
+
+  .range-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .rrow {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+    padding: 12px 14px 12px 18px;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .rrow::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 11px;
+    bottom: 11px;
+    width: 5px;
+    border-radius: 0 3px 3px 0;
+    background: var(--c, var(--stamp));
+  }
+
+  .rtop {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .rname {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+  }
+
+  .rcount {
+    flex: none;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+
+  .rcount b {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .rdates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .dchip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 2px;
+    padding: 3px 7px;
+    border: 1px solid var(--rule);
+    border-radius: 7px;
+    background: var(--card-2);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-2);
+  }
+
+  .dchip .dw {
+    font-family: var(--sans);
+    font-size: 9.5px;
+    color: var(--ink-3);
+  }
+
+  .dchip.sat .dw { color: var(--sat-ink); }
+  .dchip.sun .dw { color: var(--sun-ink); }
+  .dchip:active { background: var(--stamp-bg); }
+
+  .rnone {
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+
+  @media (min-width: 700px) {
+    .range-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  /* ---------- footer ---------- */
+
+  .foot {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 2px;
+  }
+
+  .csvbtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 48px;
+    border: 1px solid var(--rule-2);
+    border-radius: 12px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 650;
+  }
+
+  .csvbtn svg { width: 16px; height: 16px; color: var(--stamp); }
+  .csvbtn:active { background: var(--card-2); }
+
+  .note {
+    margin: 0;
+    min-height: 15px;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+
+  @media (min-width: 700px) {
+    .sheet {
+      max-width: 880px;
+      margin: 0 auto;
+      padding-left: 28px;
+      padding-right: 28px;
+      gap: 18px;
+    }
+    h1 { font-size: 32px; }
+    .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .wcard { height: 100%; }
+  }
+
+  /* ---------- sync status ---------- */
+
+  .statusrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
+    margin-top: -4px;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    padding: 4px 10px 4px 9px;
+    border: 1px solid var(--rule-2);
+    border-radius: 999px;
+    background: var(--card);
+    font-size: 10.5px;
+    font-weight: 650;
+    letter-spacing: .01em;
+    color: var(--ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pill-dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ink-3);
+  }
+
+  .pill[data-state="online"] {
+    border-color: var(--stamp-line);
+    background: var(--stamp-bg);
+    color: var(--stamp-strong);
+  }
+
+  .pill[data-state="online"] .pill-dot {
+    background: var(--stamp);
+    animation: pill-pulse 2.2s ease-in-out infinite;
+  }
+
+  .pill[data-state="connecting"] { color: var(--ink-2); }
+  .pill[data-state="connecting"] .pill-dot { background: #D97706; animation: pill-pulse 1.1s ease-in-out infinite; }
+
+  .pill[data-state="offline"] {
+    border-color: rgba(179, 38, 30, .3);
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .pill[data-state="offline"] .pill-dot { background: var(--danger); }
+
+  @keyframes pill-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .35; }
+  }
+
+  .lockbtn {
+    flex: none;
+    height: 26px;
+    padding: 0 12px;
+    border: 1px solid var(--rule-2);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--ink-2);
+    font-size: 10.5px;
+    font-weight: 650;
+  }
+
+  .lockbtn:active { background: var(--card-2); }
+
+  /* ---------- lock screen ---------- */
+
+  .lock {
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: max(26px, env(safe-area-inset-top)) 20px calc(26px + env(safe-area-inset-bottom));
+  }
+
+  .lock-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 336px;
+    padding: 30px 22px 22px;
+    text-align: center;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .lock-title {
+    margin: 7px 0 0;
+    font-size: 26px;
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -.03em;
+    color: var(--ink);
+  }
+
+  .lock-sub {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+
+  .pin-dots {
+    display: flex;
+    justify-content: center;
+    gap: 13px;
+    margin: 20px 0 2px;
+  }
+
+  .pin-dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 1.5px solid var(--rule-2);
+    background: transparent;
+    transition: background .12s ease, border-color .12s ease, transform .12s ease;
+  }
+
+  .pin-dot.on {
+    background: var(--ink);
+    border-color: var(--ink);
+    transform: scale(1.06);
+  }
+
+  .lock-err {
+    min-height: 16px;
+    margin: 9px 0 0;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--danger);
+  }
+
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    margin-top: 14px;
+  }
+
+  .key {
+    height: 54px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--rule-2);
+    border-radius: 13px;
+    background: var(--card-2);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 19px;
+    font-weight: 600;
+    transition: background .12s ease, transform .1s ease;
+  }
+
+  .key:active { background: var(--rule); transform: scale(.97); }
+
+  .key.fn {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+
+  .key.ok {
+    border-color: var(--stamp);
+    background: var(--stamp);
+    color: #FFF;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .key.ok { color: #0B1A10; }
+  }
+
+  .lock-foot {
+    margin: 14px 0 0;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--ink-3);
+  }
+
+  @keyframes lock-shake {
+    10%, 90% { transform: translateX(-1px); }
+    20%, 80% { transform: translateX(2px); }
+    30%, 50%, 70% { transform: translateX(-5px); }
+    40%, 60% { transform: translateX(5px); }
+  }
+
+  .lock-card.shake { animation: lock-shake .42s cubic-bezier(.36, .07, .19, .97) both; }
+
+  /* ---------- confirm modal ---------- */
+
+  body.modal-open { overflow: hidden; }
+
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(20, 22, 18, .42);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+  }
+
+  @keyframes dialog-in {
+    from { opacity: 0; transform: translateY(10px) scale(.98); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    width: 100%;
+    max-width: 376px;
+    padding: 20px 20px 16px;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 18px;
+    box-shadow: 0 26px 64px -22px rgba(18, 16, 8, .55);
+    animation: dialog-in .18s cubic-bezier(.2, .8, .3, 1) both;
+  }
+
+  .dlg-kicker {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: .2em;
+    color: var(--ink-3);
+    text-transform: uppercase;
+  }
+
+  .dlg-msg {
+    margin: 1px 0 0;
+    font-size: 16.5px;
+    line-height: 1.5;
+    font-weight: 700;
+    letter-spacing: -.012em;
+    color: var(--ink);
+    word-break: keep-all;
+  }
+
+  .dlg-sub {
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--ink-3);
+  }
+
+  .dlg-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .dlg-btn {
+    flex: 1;
+    min-width: 0;
+    height: 46px;
+    border: 1px solid var(--rule-2);
+    border-radius: 11px;
+    background: var(--card);
+    color: var(--ink-2);
+    font-size: 14.5px;
+    font-weight: 700;
+  }
+
+  .dlg-btn:active { background: var(--card-2); }
+
+  .dlg-btn.primary {
+    border-color: var(--stamp);
+    background: var(--stamp);
+    color: #FFF;
+  }
+
+  .dlg-btn.danger {
+    border-color: var(--danger);
+    background: var(--danger);
+    color: #FFF;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .dlg-btn.primary { color: #0B1A10; }
+  }
+</style>
+</head>
+<body>
+
+<div class="lock" id="lockScreen">
+  <div class="lock-card" id="lockCard">
+    <p class="kicker">Monthly Attendance Ledger</p>
+    <h1 class="lock-title">출근 기록표</h1>
+    <p class="lock-sub">매장 비밀번호를 입력하세요</p>
+    <div class="pin-dots" id="pinDots" aria-hidden="true"></div>
+    <p class="lock-err" id="lockErr" role="alert" hidden></p>
+    <div class="keypad" id="keypad" role="group" aria-label="비밀번호 숫자 키패드">
+      <button type="button" class="key" data-key="1">1</button>
+      <button type="button" class="key" data-key="2">2</button>
+      <button type="button" class="key" data-key="3">3</button>
+      <button type="button" class="key" data-key="4">4</button>
+      <button type="button" class="key" data-key="5">5</button>
+      <button type="button" class="key" data-key="6">6</button>
+      <button type="button" class="key" data-key="7">7</button>
+      <button type="button" class="key" data-key="8">8</button>
+      <button type="button" class="key" data-key="9">9</button>
+      <button type="button" class="key fn" data-key="del" aria-label="한 자리 지우기">지우기</button>
+      <button type="button" class="key" data-key="0">0</button>
+      <button type="button" class="key ok" data-key="ok">확인</button>
+    </div>
+    <p class="lock-foot">한 번 입력하면 이 탭을 닫을 때까지 열려 있어요.</p>
+  </div>
+</div>
+
+<div class="sheet" id="app" hidden>
+
+  <header class="head">
+    <div class="brandrow">
+      <div class="brand">
+        <p class="kicker">Monthly Attendance Ledger</p>
+        <h1>출근 기록표</h1>
+      </div>
+      <p class="folio" id="folio">제 2026-12 호</p>
+    </div>
+    <div class="statusrow">
+      <span class="pill" id="syncPill" data-state="local" role="status" aria-live="polite">
+        <span class="pill-dot" aria-hidden="true"></span><span id="syncText">기기 저장</span>
+      </span>
+      <button type="button" class="lockbtn" id="lockBtn">잠금</button>
+    </div>
+    <div class="monthbar" id="monthBar">
+      <button type="button" class="navbtn" id="prevMonth" aria-label="이전 달">◀</button>
+      <div class="mlabel" id="monthLabel">2026년 12월</div>
+      <button type="button" class="navbtn" id="nextMonth" aria-label="다음 달">▶</button>
+      <button type="button" class="todaybtn" id="todayBtn">오늘</button>
+    </div>
+    <div class="monthbar" id="yearBar" hidden>
+      <button type="button" class="navbtn" id="prevYear" aria-label="이전 해">◀</button>
+      <div class="mlabel" id="yearLabel">2026년</div>
+      <button type="button" class="navbtn" id="nextYear" aria-label="다음 해">▶</button>
+      <button type="button" class="todaybtn" id="thisYearBtn">올해</button>
+    </div>
+  </header>
+
+  <section class="board" id="summaryBoard" aria-labelledby="boardTitle">
+    <div class="board-head">
+      <h2 id="boardTitle">이번 달 요약</h2>
+      <p class="total" id="totalDays">총 연인원 <b>0</b>일</p>
+    </div>
+    <ul class="workers" id="workerList"></ul>
+    <div class="addwrap">
+      <button type="button" class="add-toggle" id="addToggle">+ 사람 추가</button>
+      <form class="add-form" id="addForm" hidden novalidate>
+        <div class="field">
+          <input type="text" id="newName" placeholder="이름 (예: 홍길동)" maxlength="12" autocomplete="off" enterkeyhint="done" aria-label="새 사람 이름">
+        </div>
+        <div class="sw-row">
+          <span class="sw-label">카드 색</span>
+          <div class="swatches" id="swatches" role="group" aria-label="색 선택"></div>
+        </div>
+        <p class="form-error" id="addError" role="alert" hidden></p>
+        <div class="add-actions">
+          <button type="submit" class="btn-primary">추가</button>
+          <button type="button" class="btn-ghost" id="addCancel">취소</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="보기 방식">
+    <button type="button" class="tab" id="tabDay" role="tab" aria-selected="true" aria-controls="dayView">날짜별</button>
+    <button type="button" class="tab" id="tabMonth" role="tab" aria-selected="false" aria-controls="monthView">월간</button>
+    <button type="button" class="tab" id="tabYear" role="tab" aria-selected="false" aria-controls="yearView">연도별</button>
+    <button type="button" class="tab" id="tabRange" role="tab" aria-selected="false" aria-controls="rangeView">기간별</button>
+  </div>
+
+  <section class="view" id="dayView" role="tabpanel" aria-labelledby="tabDay">
+    <div class="daybar">
+      <button type="button" class="navbtn" id="prevDay" aria-label="이전 날">◀</button>
+      <div class="daylabel">
+        <span class="dnum" id="dayNum">12월 7일</span>
+        <span class="dwd" id="dayWd">월요일</span>
+      </div>
+      <button type="button" class="navbtn" id="nextDay" aria-label="다음 날">▶</button>
+    </div>
+    <div class="strip" id="dayStrip" aria-label="날짜 선택"></div>
+    <div class="cards" id="dayCards"></div>
+  </section>
+
+  <section class="view" id="monthView" role="tabpanel" aria-labelledby="tabMonth" hidden>
+    <div class="table-wrap" id="tableWrap">
+      <table class="matrix" id="monthTable"></table>
+    </div>
+    <p class="empty" id="monthEmpty" hidden>사람을 추가하면 한 달 기록이 표로 보여요.</p>
+    <p class="hint" id="monthHint">칸을 눌러 출근을 표시하거나 지울 수 있어요 · 날짜 머리를 누르면 그날로 이동해요</p>
+  </section>
+
+  <section class="view" id="yearView" role="tabpanel" aria-labelledby="tabYear" hidden>
+    <div class="table-wrap" id="yearTableWrap">
+      <table class="matrix annual" id="yearTable"></table>
+    </div>
+    <p class="empty" id="yearEmpty" hidden>사람을 추가하면 한 해 기록이 표로 보여요.</p>
+    <p class="hint" id="yearHint">월 머리나 칸을 누르면 그 달 월간 표로 이동해요</p>
+  </section>
+
+  <section class="view" id="rangeView" role="tabpanel" aria-labelledby="tabRange" hidden>
+    <div class="rangecard">
+      <div class="rangehead">
+        <label class="rfield" for="rangeStart">
+          <span class="rlab">시작일</span>
+          <input type="date" id="rangeStart" aria-label="시작일">
+        </label>
+        <span class="rdash" aria-hidden="true">–</span>
+        <label class="rfield" for="rangeEnd">
+          <span class="rlab">종료일</span>
+          <input type="date" id="rangeEnd" aria-label="종료일">
+        </label>
+      </div>
+      <div class="presets" id="rangePresets" role="group" aria-label="기간 빠른 선택">
+        <button type="button" class="chip" data-preset="week" aria-pressed="false">이번 주</button>
+        <button type="button" class="chip" data-preset="month" aria-pressed="false">이번 달</button>
+        <button type="button" class="chip" data-preset="lastmonth" aria-pressed="false">지난 달</button>
+        <button type="button" class="chip" data-preset="30" aria-pressed="false">최근 30일</button>
+      </div>
+      <p class="range-error" id="rangeError" role="alert" hidden></p>
+    </div>
+
+    <div class="range-summary" id="rangeSummary">
+      <div class="rs-item">
+        <span class="rs-k">총 기간</span>
+        <span class="rs-v"><b id="rangeDays">0</b>일간</span>
+      </div>
+      <span class="rs-sep" aria-hidden="true"></span>
+      <div class="rs-item">
+        <span class="rs-k">총 연인원</span>
+        <span class="rs-v"><b id="rangeTotal">0</b>일</span>
+      </div>
+    </div>
+
+    <ul class="range-list" id="rangeList"></ul>
+    <p class="empty" id="rangeEmpty" hidden>사람을 추가하면 기간별 기록이 보여요.<br>월간 탭에서 사람을 추가할 수 있어요.</p>
+    <p class="hint" id="rangeHint">날짜를 누르면 그날로 이동해요</p>
+  </section>
+
+  <footer class="foot">
+    <button type="button" class="csvbtn" id="csvBtn">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/>
+      </svg>
+      <span id="csvLabel">이번 달 기록 CSV 저장</span>
+    </button>
+    <p class="note" id="csvNote" role="status" aria-live="polite"></p>
+  </footer>
+
+</div>
+
+<div class="scrim" id="confirmModal" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="confirmKicker" aria-describedby="confirmMsg">
+    <p class="dlg-kicker" id="confirmKicker">출근 체크 확인</p>
+    <p class="dlg-msg" id="confirmMsg"></p>
+    <p class="dlg-sub" id="confirmSub"></p>
+    <div class="dlg-actions">
+      <button type="button" class="dlg-btn" id="confirmNo">취소</button>
+      <button type="button" class="dlg-btn primary" id="confirmYes">출근 체크</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- shared storage config ----------
+     Fill these two values with the Supabase project URL and anon key to turn on
+     real-time sharing. While they still hold the placeholders the app saves
+     only in this browser (localStorage), so it can be tested offline right away.
+     Database: one table  attendance_kv (key text primary key, value text, updated_at timestamptz default now())
+  ---------------------------------------------------------------- */
+
+  var SUPABASE_URL = 'https://qqqniziwkenscbnwogpl.supabase.co';
+  var SUPABASE_ANON_KEY = 'sb_publishable_jIUENNHeDktj-e6u50cJQw_gEg5sCQe';
+
+  /* ---------- storage ---------- */
+
+  function makeStore(raw) {
+    try {
+      raw.setItem('__probe__', '1');
+      raw.removeItem('__probe__');
+      return raw;
+    } catch (e) {
+      var mem = {};
+      return {
+        get length() { return Object.keys(mem).length; },
+        key: function (i) { var k = Object.keys(mem); return i >= 0 && i < k.length ? k[i] : null; },
+        getItem: function (k) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
+        setItem: function (k, v) { mem[k] = String(v); },
+        removeItem: function (k) { delete mem[k]; }
+      };
+    }
+  }
+
+  var LS = makeStore(window.localStorage);
+  var SS = makeStore(window.sessionStorage);
+
+  var WD = ['일', '월', '화', '수', '목', '금', '토'];
+  var PALETTE = ['#15803D', '#0369A1', '#B45309', '#7C3AED', '#BE123C', '#0F766E', '#475569', '#A16207'];
+  var VIEW_KEY = 'attendance:view';
+  var RANGE_START_KEY = 'attendance:rangeStart';
+  var RANGE_END_KEY = 'attendance:rangeEnd';
+  var PENDING_KEY = 'attendance:pending';
+
+  /* ---------- shared storage: Supabase + local cache ---------- */
+
+  var REMOTE_ENABLED = (function () {
+    var u = String(SUPABASE_URL || '');
+    var k = String(SUPABASE_ANON_KEY || '');
+    return /^https?:\/\//.test(u) && k.length > 20 && u.indexOf('__') !== 0 && k.indexOf('__') !== 0;
+  })();
+
+  var RL = {
+    enabled: REMOTE_ENABLED,
+    url: String(SUPABASE_URL || '').replace(/\/+$/, ''),
+    key: String(SUPABASE_ANON_KEY || ''),
+    client: null,
+    channel: null,
+    status: 'local',
+    started: false,
+    snapshotDone: false,
+    loading: false,
+    flushing: false,
+    pending: [],
+    retry: 0,
+    retryTimer: 0
+  };
+
+  var liveBuffer = [];
+  var liveCollecting = false;
+  var renderTimer = 0;
+
+  /* ---------- helpers ---------- */
+
+  function $(sel) { return document.querySelector(sel); }
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function dateKey(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+
+  function monthKey(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+  }
+
+  function daysInMonth(y, m) { return new Date(y, m, 0).getDate(); }
+
+  function parseYmd(s) {
+    var str = String(s == null ? '' : s);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
+    var y = Number(str.slice(0, 4));
+    var m = Number(str.slice(5, 7));
+    var d = Number(str.slice(8, 10));
+    if (!(m >= 1 && m <= 12)) return null;
+    if (!(d >= 1 && d <= daysInMonth(y, m))) return null;
+    return new Date(y, m - 1, d);
+  }
+
+  function dayDiff(a, b) {
+    var ms = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+    return Math.round(ms / 86400000);
+  }
+
+  function todayMidnight() {
+    var n = new Date();
+    return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function safeColor(c) {
+    return /^#[0-9a-fA-F]{6}$/.test(String(c || '')) ? c : '#15803D';
+  }
+
+  function num(v, fallback) {
+    var n = Number(v);
+    return isFinite(n) ? n : (fallback || 0);
+  }
+
+  /* ---------- state ---------- */
+
+  var state = {
+    workers: [],
+    att: new Set(),
+    cursor: todayMidnight(),
+    view: 'day',
+    addOpen: false,
+    newColor: PALETTE[0],
+    confirmId: null,
+    stampId: null,
+    noteTimer: 0,
+    pendingToggle: null,
+    confirmMode: 'check',
+    rangeStart: null,
+    rangeEnd: null
+  };
+
+  function storeSet(key, value) {
+    LS.setItem(key, String(value));
+    queueOp({ type: 'set', key: String(key), value: String(value) });
+  }
+
+  function storeDel(key) {
+    LS.removeItem(key);
+    queueOp({ type: 'del', key: String(key) });
+  }
+
+  try {
+    var savedView = SS.getItem(VIEW_KEY);
+    if (savedView === 'month' || savedView === 'day' || savedView === 'year' || savedView === 'range') state.view = savedView;
+  } catch (e) { /* ignore */ }
+
+  function saveRange() {
+    try {
+      SS.setItem(RANGE_START_KEY, dateKey(state.rangeStart));
+      SS.setItem(RANGE_END_KEY, dateKey(state.rangeEnd));
+    } catch (e) { /* ignore */ }
+  }
+
+  function initRange() {
+    var t = todayMidnight();
+    var s = null;
+    var e = null;
+    try {
+      s = parseYmd(SS.getItem(RANGE_START_KEY));
+      e = parseYmd(SS.getItem(RANGE_END_KEY));
+    } catch (err) { /* ignore */ }
+    state.rangeStart = s || new Date(t.getFullYear(), t.getMonth(), 1);
+    state.rangeEnd = e || t;
+  }
+
+  /* ---------- load / save ---------- */
+
+  function normalizeWorker(w) {
+    var id = String(w.id || '');
+    if (!id) return null;
+    return {
+      id: id,
+      name: String(w.name == null ? '' : w.name).slice(0, 40),
+      color: safeColor(w.color),
+      order: num(w.order, 0)
+    };
+  }
+
+  function reload() {
+    var workers = [];
+    var att = new Set();
+    var keys = [];
+    var i;
+
+    try {
+      for (i = 0; i < LS.length; i++) {
+        var k = LS.key(i);
+        if (k) keys.push(k);
+      }
+    } catch (e) { /* ignore */ }
+
+    keys.forEach(function (k) {
+      if (k.indexOf('worker:') === 0) {
+        var raw = null;
+        try { raw = JSON.parse(LS.getItem(k) || 'null'); } catch (e) { raw = null; }
+        if (raw && typeof raw === 'object') {
+          if (!raw.id) raw.id = k.slice(7);
+          var w = normalizeWorker(raw);
+          if (w) workers.push(w);
+        }
+      } else if (k.indexOf('att:') === 0) {
+        var body = k.slice(4);
+        if (/^\d{4}-\d{2}-\d{2}:.+$/.test(body)) att.add(body);
+      }
+    });
+
+    workers.sort(function (a, b) {
+      return (a.order - b.order) || String(a.name).localeCompare(String(b.name), 'ko');
+    });
+
+    state.workers = workers;
+    state.att = att;
+  }
+
+  function hasAtt(dk, wid) { return state.att.has(dk + ':' + wid); }
+
+  function countFor(wid, ym) {
+    var n = 0;
+    state.att.forEach(function (k) {
+      if (k.slice(0, 7) === ym && k.slice(11) === wid) n++;
+    });
+    return n;
+  }
+
+  function anyAtt(dk) {
+    var found = false;
+    state.att.forEach(function (k) {
+      if (!found && k.slice(0, 10) === dk) found = true;
+    });
+    return found;
+  }
+
+  function yearMatrix(y) {
+    var map = {};
+    var ys = String(y) + '-';
+
+    state.workers.forEach(function (w) {
+      map[w.id] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    });
+
+    state.att.forEach(function (k) {
+      if (k.slice(0, 5) !== ys) return;
+      var m = Number(k.slice(5, 7));
+      var wid = k.slice(11);
+      if (!map[wid] || !(m >= 1 && m <= 12)) return;
+      map[wid][m - 1] += 1;
+    });
+
+    return map;
+  }
+
+  function yearTotalOf(row) {
+    var n = 0;
+    var i;
+    for (i = 0; i < 12; i++) n += row[i];
+    return n;
+  }
+
+  function setAtt(dk, wid, want) {
+    var body = dk + ':' + wid;
+    var key = 'att:' + body;
+    var has = state.att.has(body);
+
+    if (want === has) return;
+
+    if (want) {
+      storeSet(key, '1');
+      state.att.add(body);
+      if (dk === dateKey(state.cursor)) state.stampId = wid;
+    } else {
+      storeDel(key);
+      state.att.delete(body);
+    }
+  }
+
+  function toggleAtt(dk, wid) {
+    setAtt(dk, wid, !state.att.has(dk + ':' + wid));
+  }
+
+  /* ---------- rendering ---------- */
+
+  function renderHeader() {
+    var y = state.cursor.getFullYear();
+    var m = state.cursor.getMonth() + 1;
+    var isYear = state.view === 'year';
+    var isRange = state.view === 'range';
+    $('#monthLabel').textContent = y + '년 ' + m + '월';
+    $('#yearLabel').textContent = y + '년';
+    $('#folio').textContent = isRange
+      ? '기간별 조회'
+      : (isYear ? ('제 ' + y + '년 호') : ('제 ' + y + '-' + pad2(m) + ' 호'));
+    $('#monthBar').hidden = isYear || isRange;
+    $('#yearBar').hidden = !isYear;
+  }
+
+  function renderBoard() {
+    var list = $('#workerList');
+    var isYear = state.view === 'year';
+    var ym = monthKey(state.cursor);
+    var matrix = isYear ? yearMatrix(state.cursor.getFullYear()) : null;
+    var total = 0;
+    var rows = [];
+
+    state.workers.forEach(function (w) {
+      var c = isYear ? yearTotalOf(matrix[w.id]) : countFor(w.id, ym);
+      total += c;
+
+      if (state.confirmId === w.id) {
+        rows.push(
+          '<li class="wrow" data-wid="' + esc(w.id) + '">' +
+            '<span class="widx">' + String(rows.length + 1).padStart(2, '0') + '</span>' +
+            '<span class="dot" style="background:' + safeColor(w.color) + '"></span>' +
+            '<span class="wname">' + esc(w.name) + '</span>' +
+            '<span class="confirm">' +
+              '<span class="q">삭제할까요?</span>' +
+              '<button type="button" class="mini danger" data-act="confirm-del">확인</button>' +
+              '<button type="button" class="mini" data-act="cancel-del">취소</button>' +
+            '</span>' +
+          '</li>'
+        );
+      } else {
+        rows.push(
+          '<li class="wrow" data-wid="' + esc(w.id) + '">' +
+            '<span class="widx">' + String(rows.length + 1).padStart(2, '0') + '</span>' +
+            '<span class="dot" style="background:' + safeColor(w.color) + '"></span>' +
+            '<span class="wname">' + esc(w.name) + '</span>' +
+            '<span class="wcount"><b>' + c + '</b>일</span>' +
+            '<button type="button" class="del" data-act="ask-del" aria-label="' + esc(w.name) + ' 삭제">×</button>' +
+          '</li>'
+        );
+      }
+    });
+
+    list.innerHTML = rows.length
+      ? rows.join('')
+      : '<li class="empty-row">아직 등록된 사람이 없어요.<br>아래에서 사람을 추가해 주세요.</li>';
+
+    $('#boardTitle').textContent = isYear ? '연간 요약' : '이번 달 요약';
+    $('#totalDays').innerHTML = '총 연인원 <b>' + total + '</b>일';
+  }
+
+  function renderTabs() {
+    var v = state.view;
+    $('#tabDay').setAttribute('aria-selected', v === 'day' ? 'true' : 'false');
+    $('#tabMonth').setAttribute('aria-selected', v === 'month' ? 'true' : 'false');
+    $('#tabYear').setAttribute('aria-selected', v === 'year' ? 'true' : 'false');
+    $('#tabRange').setAttribute('aria-selected', v === 'range' ? 'true' : 'false');
+    $('#dayView').hidden = v !== 'day';
+    $('#monthView').hidden = v !== 'month';
+    $('#yearView').hidden = v !== 'year';
+    $('#rangeView').hidden = v !== 'range';
+    $('#summaryBoard').hidden = v === 'range';
+    $('#csvLabel').textContent = v === 'year'
+      ? '이번 해 기록 CSV 저장'
+      : (v === 'range' ? '기간 기록 CSV 저장' : '이번 달 기록 CSV 저장');
+  }
+
+  function renderDayBar() {
+    var d = state.cursor;
+    var wd = d.getDay();
+    $('#dayNum').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+    var label = $('#dayWd');
+    label.textContent = WD[wd] + '요일';
+    label.classList.toggle('sat', wd === 6);
+    label.classList.toggle('sun', wd === 0);
+  }
+
+  function renderStrip(center) {
+    var strip = $('#dayStrip');
+    var y = state.cursor.getFullYear();
+    var m = state.cursor.getMonth() + 1;
+    var dim = daysInMonth(y, m);
+    var sel = state.cursor.getDate();
+    var now = new Date();
+    var isThisMonth = now.getFullYear() === y && now.getMonth() + 1 === m;
+    var prevScroll = strip.scrollLeft;
+    var html = '';
+    var d;
+
+    for (d = 1; d <= dim; d++) {
+      var dt = new Date(y, m - 1, d);
+      var wd = dt.getDay();
+      var cls = 'day';
+      if (wd === 6) cls += ' sat';
+      if (wd === 0) cls += ' sun';
+      if (isThisMonth && now.getDate() === d) cls += ' today';
+      var mark = anyAtt(dateKey(dt)) ? 'show' : '';
+      html += '<button type="button" class="' + cls + '" data-day="' + d + '" aria-current="' + (d === sel ? 'true' : 'false') + '">' +
+                '<span class="dn">' + d + '</span>' +
+                '<span class="dw">' + WD[wd] + '</span>' +
+                '<span class="mark ' + mark + '"></span>' +
+              '</button>';
+    }
+
+    strip.innerHTML = html;
+
+    if (center) {
+      centerStrip();
+    } else {
+      strip.scrollLeft = prevScroll;
+    }
+  }
+
+  function centerStrip() {
+    var strip = $('#dayStrip');
+    var btn = strip.querySelector('[aria-current="true"]');
+    if (!btn || !strip.clientWidth) return;
+    var stripRect = strip.getBoundingClientRect();
+    var btnRect = btn.getBoundingClientRect();
+    var delta = (btnRect.left - stripRect.left) - (strip.clientWidth - btnRect.width) / 2;
+    strip.scrollLeft = Math.max(0, strip.scrollLeft + delta);
+  }
+
+  function renderDayCards() {
+    var box = $('#dayCards');
+    var dk = dateKey(state.cursor);
+
+    if (!state.workers.length) {
+      box.innerHTML = '<button type="button" class="empty" data-act="open-add"><b>+ 사람 추가</b><br>사람을 등록하면 날짜별로 출근을 체크할 수 있어요.</button>';
+      state.stampId = null;
+      return;
+    }
+
+    box.innerHTML = state.workers.map(function (w) {
+      var on = hasAtt(dk, w.id);
+      var drop = (on && state.stampId === w.id) ? ' drop' : '';
+      return '<button type="button" class="wcard' + (on ? ' on' : '') + '" data-wid="' + esc(w.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" style="--c:' + safeColor(w.color) + '">' +
+               '<span class="wmeta">' +
+                 '<span class="wname">' + esc(w.name) + '</span>' +
+                 '<span class="wsub">' + (on ? '출근으로 기록됨' : '눌러서 출근 체크') + '</span>' +
+               '</span>' +
+               '<span class="stamp ' + (on ? 'on' + drop : 'off') + '">' + (on ? '출근' : '미출근') + '</span>' +
+             '</button>';
+    }).join('');
+
+    state.stampId = null;
+  }
+
+  function renderMonthTable() {
+    var table = $('#monthTable');
+    var wrap = $('#tableWrap');
+    var empty = $('#monthEmpty');
+
+    if (!state.workers.length) {
+      wrap.hidden = true;
+      empty.hidden = false;
+      $('#monthHint').hidden = true;
+      table.innerHTML = '';
+      return;
+    }
+
+    wrap.hidden = false;
+    empty.hidden = true;
+    $('#monthHint').hidden = false;
+
+    var y = state.cursor.getFullYear();
+    var m = state.cursor.getMonth() + 1;
+    var dim = daysInMonth(y, m);
+    var d;
+    var head = '<thead><tr>' +
+      '<th class="namecol" scope="col">이름</th>' +
+      '<th class="sumcol" scope="col">합계</th>';
+
+    for (d = 1; d <= dim; d++) {
+      var wd = new Date(y, m - 1, d).getDay();
+      var cls = 'daycol';
+      if (wd === 6) cls += ' sat';
+      if (wd === 0) cls += ' sun';
+      head += '<th class="' + cls + '" scope="col" data-day="' + d + '" title="' + m + '월 ' + d + '일로 이동">' +
+                '<span class="dn">' + d + '</span><span class="dw">' + WD[wd] + '</span>' +
+              '</th>';
+    }
+    head += '</tr></thead>';
+
+    var body = '<tbody>';
+    state.workers.forEach(function (w) {
+      var color = safeColor(w.color);
+      var cells = '';
+      var n = 0;
+      for (d = 1; d <= dim; d++) {
+        var dt = new Date(y, m - 1, d);
+        var dk = dateKey(dt);
+        var wd = dt.getDay();
+        var on = hasAtt(dk, w.id);
+        if (on) n++;
+        var cls = 'cell';
+        if (wd === 6) cls += ' sat';
+        if (wd === 0) cls += ' sun';
+        if (on) cls += ' on';
+        cells += '<td class="' + cls + '" data-wid="' + esc(w.id) + '" data-date="' + dk + '" ' +
+                 'role="button" tabindex="0" aria-pressed="' + (on ? 'true' : 'false') + '" ' +
+                 'aria-label="' + esc(w.name) + ' ' + m + '월 ' + d + '일 ' + (on ? '출근' : '미출근') + '">' +
+                 (on ? '<span class="tick">✓</span>' : '') +
+                 '</td>';
+      }
+      body += '<tr>' +
+        '<td class="namecol"><span class="dot" style="background:' + color + '"></span>' + esc(w.name) + '</td>' +
+        '<td class="sumcol"><b>' + n + '</b></td>' +
+        cells +
+      '</tr>';
+    });
+    body += '</tbody>';
+
+    table.innerHTML = head + body;
+  }
+
+  function heatClass(n) {
+    if (!(n > 0)) return '';
+    if (n === 1) return ' lvl1';
+    if (n === 2) return ' lvl2';
+    if (n <= 4) return ' lvl3';
+    return ' lvl4';
+  }
+
+  function renderYearTable() {
+    var table = $('#yearTable');
+    var wrap = $('#yearTableWrap');
+    var empty = $('#yearEmpty');
+    var hint = $('#yearHint');
+
+    if (!state.workers.length) {
+      wrap.hidden = true;
+      empty.hidden = false;
+      hint.hidden = true;
+      table.innerHTML = '';
+      return;
+    }
+
+    wrap.hidden = false;
+    empty.hidden = true;
+    hint.hidden = false;
+
+    var y = state.cursor.getFullYear();
+    var matrix = yearMatrix(y);
+    var monthTotals = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    var grand = 0;
+    var i, j;
+
+    state.workers.forEach(function (w) {
+      var row = matrix[w.id];
+      for (j = 0; j < 12; j++) monthTotals[j] += row[j];
+    });
+    for (i = 0; i < 12; i++) grand += monthTotals[i];
+
+    var head = '<thead><tr>' +
+      '<th class="namecol" scope="col">이름</th>' +
+      '<th class="sumcol" scope="col">합계</th>';
+
+    for (i = 1; i <= 12; i++) {
+      head += '<th class="moncol" scope="col" data-month="' + i + '" tabindex="0" role="button" title="' + i + '월 월간 표 열기">' +
+                '<span class="mn">' + i + '월</span>' +
+                '<span class="mt">' + (monthTotals[i - 1] > 0 ? monthTotals[i - 1] + '일' : '') + '</span>' +
+              '</th>';
+    }
+    head += '</tr></thead>';
+
+    var body = '<tbody>';
+    state.workers.forEach(function (w) {
+      var row = matrix[w.id];
+      var cells = '';
+      for (j = 0; j < 12; j++) {
+        var c = row[j];
+        cells += '<td class="mcell' + heatClass(c) + '" data-month="' + (j + 1) + '" data-wid="' + esc(w.id) + '" ' +
+                 'role="button" tabindex="0" aria-pressed="' + (c > 0 ? 'true' : 'false') + '" ' +
+                 'aria-label="' + esc(w.name) + ' ' + (j + 1) + '월 ' + c + '일 출근 · 월간 표 열기">' +
+                 (c > 0 ? c : '') +
+                 '</td>';
+      }
+      body += '<tr>' +
+        '<td class="namecol"><span class="dot" style="background:' + safeColor(w.color) + '"></span>' + esc(w.name) + '</td>' +
+        '<td class="sumcol"><b>' + yearTotalOf(row) + '</b></td>' +
+        cells +
+      '</tr>';
+    });
+    body += '</tbody>';
+
+    var foot = '<tfoot><tr>' +
+      '<td class="namecol">월 합계</td>' +
+      '<td class="sumcol"><b>' + grand + '</b></td>';
+    for (i = 0; i < 12; i++) {
+      foot += '<td class="mtot">' + (monthTotals[i] > 0 ? monthTotals[i] : '') + '</td>';
+    }
+    foot += '</tr></tfoot>';
+
+    table.innerHTML = head + body + foot;
+  }
+
+  function rangeStats(s, e) {
+    var per = {};
+    var sk = dateKey(s);
+    var ek = dateKey(e);
+
+    state.workers.forEach(function (w) { per[w.id] = []; });
+
+    state.att.forEach(function (k) {
+      var dk = k.slice(0, 10);
+      if (dk < sk || dk > ek) return;
+      if (!parseYmd(dk)) return;
+      var wid = k.slice(11);
+      if (per[wid]) per[wid].push(dk);
+    });
+
+    Object.keys(per).forEach(function (id) { per[id].sort(); });
+    return per;
+  }
+
+  function presetRange(kind) {
+    var t = todayMidnight();
+    var y = t.getFullYear();
+    var m = t.getMonth();
+
+    if (kind === 'week') {
+      var back = (t.getDay() + 6) % 7;
+      var mon = new Date(y, m, t.getDate() - back);
+      return [mon, new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6)];
+    }
+    if (kind === 'month') {
+      return [new Date(y, m, 1), new Date(y, m, daysInMonth(y, m + 1))];
+    }
+    if (kind === 'lastmonth') {
+      var p = new Date(y, m - 1, 1);
+      return [p, new Date(p.getFullYear(), p.getMonth(), daysInMonth(p.getFullYear(), p.getMonth() + 1))];
+    }
+    return [new Date(y, m, t.getDate() - 29), t];
+  }
+
+  function setRangeError(msg) {
+    var el = $('#rangeError');
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+
+  function renderRange() {
+    var s = state.rangeStart;
+    var e = state.rangeEnd;
+    var list = $('#rangeList');
+    var summary = $('#rangeSummary');
+    var empty = $('#rangeEmpty');
+    var hint = $('#rangeHint');
+
+    $('#rangeStart').value = dateKey(s);
+    $('#rangeEnd').value = dateKey(e);
+
+    ['week', 'month', 'lastmonth', '30'].forEach(function (kind) {
+      var b = $('#rangePresets [data-preset="' + kind + '"]');
+      if (!b) return;
+      var pr = presetRange(kind);
+      b.setAttribute('aria-pressed', dateKey(pr[0]) === dateKey(s) && dateKey(pr[1]) === dateKey(e) ? 'true' : 'false');
+    });
+
+    if (s > e) {
+      setRangeError('시작일이 종료일보다 늦어요. 날짜를 다시 선택해 주세요.');
+      summary.hidden = true;
+      list.innerHTML = '';
+      empty.hidden = true;
+      hint.hidden = true;
+      return;
+    }
+
+    setRangeError('');
+    summary.hidden = false;
+
+    var days = dayDiff(s, e) + 1;
+    var per = rangeStats(s, e);
+    var total = 0;
+    var rows = [];
+
+    state.workers.forEach(function (w) {
+      var dates = per[w.id];
+      total += dates.length;
+
+      var chips = dates.length
+        ? dates.map(function (dk) {
+            var dt = parseYmd(dk);
+            if (!dt) return '';
+            var wd = dt.getDay();
+            var cls = 'dchip';
+            if (wd === 6) cls += ' sat';
+            if (wd === 0) cls += ' sun';
+            return '<button type="button" class="' + cls + '" data-date="' + dk + '" ' +
+                     'aria-label="' + esc(w.name) + ' ' + (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일로 이동">' +
+                     '<span>' + (dt.getMonth() + 1) + '/' + dt.getDate() + '</span>' +
+                     '<span class="dw">(' + WD[wd] + ')</span>' +
+                   '</button>';
+          }).join('')
+        : '<span class="rnone">이 기간에는 출근 기록이 없어요.</span>';
+
+      rows.push(
+        '<li class="rrow" data-wid="' + esc(w.id) + '" style="--c:' + safeColor(w.color) + '">' +
+          '<div class="rtop">' +
+            '<span class="dot" style="background:' + safeColor(w.color) + '"></span>' +
+            '<span class="rname">' + esc(w.name) + '</span>' +
+            '<span class="rcount"><b>' + dates.length + '</b>일</span>' +
+          '</div>' +
+          '<div class="rdates">' + chips + '</div>' +
+        '</li>'
+      );
+    });
+
+    list.innerHTML = rows.join('');
+    empty.hidden = !!rows.length;
+    hint.hidden = !rows.length;
+    $('#rangeDays').textContent = String(days);
+    $('#rangeTotal').textContent = String(total);
+  }
+
+  function renderAll(opts) {
+    opts = opts || {};
+    renderHeader();
+    renderBoard();
+    renderTabs();
+    renderDayBar();
+    renderDayCards();
+    renderStrip(!!opts.centerDay);
+    renderMonthTable();
+    renderYearTable();
+    renderRange();
+  }
+
+  /* ---------- navigation ---------- */
+
+  function shiftMonth(delta) {
+    var y = state.cursor.getFullYear();
+    var m = state.cursor.getMonth() + delta;
+    var probe = new Date(y, m, 1);
+    var ny = probe.getFullYear();
+    var nm = probe.getMonth() + 1;
+    var day = Math.min(state.cursor.getDate(), daysInMonth(ny, nm));
+    state.cursor = new Date(ny, nm - 1, day);
+    state.confirmId = null;
+    renderAll({ centerDay: true });
+  }
+
+  function shiftDay(delta) {
+    var c = state.cursor;
+    state.cursor = new Date(c.getFullYear(), c.getMonth(), c.getDate() + delta);
+    renderAll({ centerDay: true });
+  }
+
+  function shiftYear(delta) {
+    var c = state.cursor;
+    var y = c.getFullYear() + delta;
+    var m = c.getMonth() + 1;
+    state.cursor = new Date(y, c.getMonth(), Math.min(c.getDate(), daysInMonth(y, m)));
+    state.confirmId = null;
+    renderAll({ centerDay: true });
+  }
+
+  function setView(v) {
+    if (state.view === v) return;
+    state.view = v;
+    try { SS.setItem(VIEW_KEY, v); } catch (e) { /* ignore */ }
+    renderAll({ centerDay: v === 'day' });
+  }
+
+  /* ---------- add / delete workers ---------- */
+
+  function autoColor() {
+    var used = {};
+    state.workers.forEach(function (w) { used[safeColor(w.color).toUpperCase()] = true; });
+    var i;
+    for (i = 0; i < PALETTE.length; i++) {
+      if (!used[PALETTE[i].toUpperCase()]) return PALETTE[i];
+    }
+    return PALETTE[state.workers.length % PALETTE.length];
+  }
+
+  function renderSwatches() {
+    var box = $('#swatches');
+    box.innerHTML = PALETTE.map(function (c) {
+      var on = c.toUpperCase() === String(state.newColor).toUpperCase();
+      return '<button type="button" class="sw" data-color="' + c + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="카드 색 ' + c + '" style="background:' + c + '"></button>';
+    }).join('');
+  }
+
+  function clearAddError() {
+    var el = $('#addError');
+    el.textContent = '';
+    el.hidden = true;
+  }
+
+  function showAddError(msg) {
+    var el = $('#addError');
+    el.textContent = msg;
+    el.hidden = false;
+  }
+
+  function openAdd() {
+    state.addOpen = true;
+    state.confirmId = null;
+    state.newColor = autoColor();
+    $('#addToggle').hidden = true;
+    $('#addForm').hidden = false;
+    renderSwatches();
+    clearAddError();
+    renderBoard();
+    var input = $('#newName');
+    setTimeout(function () {
+      try { input.focus(); } catch (e) { /* ignore */ }
+      try { $('#addForm').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { /* ignore */ }
+    }, 80);
+  }
+
+  function closeAdd() {
+    state.addOpen = false;
+    $('#addForm').hidden = true;
+    $('#addToggle').hidden = false;
+    clearAddError();
+  }
+
+  function nextWorkerId() {
+    var ids = {};
+    state.workers.forEach(function (w) { ids[w.id] = true; });
+    var n = 1;
+    while (ids['w' + n]) n++;
+    return 'w' + n;
+  }
+
+  function submitAdd(e) {
+    e.preventDefault();
+    var input = $('#newName');
+    var name = input.value.replace(/\s+/g, ' ').trim();
+
+    if (!name) {
+      showAddError('이름을 입력해 주세요.');
+      try { input.focus(); } catch (err) { /* ignore */ }
+      return;
+    }
+
+    var dup = state.workers.some(function (w) {
+      return String(w.name).toLowerCase() === name.toLowerCase();
+    });
+    if (dup) {
+      showAddError('이미 같은 이름이 있어요.');
+      return;
+    }
+
+    var id = nextWorkerId();
+    var order = state.workers.reduce(function (mx, w) {
+      return Math.max(mx, num(w.order, 0));
+    }, 0) + 1;
+
+    storeSet('worker:' + id, JSON.stringify({
+      id: id,
+      name: name.slice(0, 12),
+      color: safeColor(state.newColor),
+      order: order
+    }));
+
+    input.value = '';
+    closeAdd();
+    reload();
+    renderAll({});
+  }
+
+  function deleteWorker(wid) {
+    var keys = [];
+    var i;
+    for (i = 0; i < LS.length; i++) {
+      var k = LS.key(i);
+      if (!k) continue;
+      if (k === 'worker:' + wid) {
+        keys.push(k);
+      } else if (k.indexOf('att:') === 0) {
+        var body = k.slice(4);
+        if (body.slice(body.indexOf(':')) === ':' + wid) keys.push(k);
+      }
+    }
+    keys.forEach(function (k) { storeDel(k); });
+    state.confirmId = null;
+    reload();
+    renderAll({});
+  }
+
+  /* ---------- events ---------- */
+
+  function onBoardClick(e) {
+    var btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    var row = btn.closest('[data-wid]');
+    if (!row) return;
+    var wid = row.getAttribute('data-wid');
+    var act = btn.getAttribute('data-act');
+
+    if (act === 'ask-del') {
+      state.confirmId = wid;
+      renderBoard();
+    } else if (act === 'cancel-del') {
+      state.confirmId = null;
+      renderBoard();
+    } else if (act === 'confirm-del') {
+      deleteWorker(wid);
+    }
+  }
+
+  function onStripClick(e) {
+    var b = e.target.closest('.day');
+    if (!b) return;
+    var d = Number(b.getAttribute('data-day'));
+    if (!d) return;
+    state.cursor = new Date(state.cursor.getFullYear(), state.cursor.getMonth(), d);
+    renderAll({});
+  }
+
+  function onCardsClick(e) {
+    var addBtn = e.target.closest('[data-act="open-add"]');
+    if (addBtn) { openAdd(); return; }
+
+    var card = e.target.closest('button[data-wid]');
+    if (!card) return;
+    var wid = card.getAttribute('data-wid');
+    askToggle(dateKey(state.cursor), wid);
+  }
+
+  function toggleCell(cell) {
+    var dk = cell.getAttribute('data-date');
+    var wid = cell.getAttribute('data-wid');
+    if (!dk || !wid) return;
+    askToggle(dk, wid);
+  }
+
+  function onTableClick(e) {
+    var cell = e.target.closest('td.cell');
+    if (cell) { toggleCell(cell); return; }
+
+    var th = e.target.closest('th.daycol');
+    if (th) {
+      var d = Number(th.getAttribute('data-day'));
+      if (!d) return;
+      state.cursor = new Date(state.cursor.getFullYear(), state.cursor.getMonth(), d);
+      setView('day');
+      renderAll({ centerDay: true });
+    }
+  }
+
+  function onTableKey(e) {
+    if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+    var cell = e.target.closest('td.cell');
+    if (!cell) return;
+    e.preventDefault();
+    toggleCell(cell);
+  }
+
+  function openMonth(y, m) {
+    if (!(m >= 1 && m <= 12)) return;
+    var day = Math.min(state.cursor.getDate(), daysInMonth(y, m));
+    state.cursor = new Date(y, m - 1, day);
+    state.confirmId = null;
+    if (state.view === 'month') {
+      renderAll({});
+      return;
+    }
+    setView('month');
+  }
+
+  function onYearTableClick(e) {
+    var hit = e.target.closest('[data-month]');
+    if (!hit) return;
+    openMonth(state.cursor.getFullYear(), Number(hit.getAttribute('data-month')));
+  }
+
+  function onYearTableKey(e) {
+    if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+    var hit = e.target.closest('td.mcell, th.moncol');
+    if (!hit) return;
+    e.preventDefault();
+    openMonth(state.cursor.getFullYear(), Number(hit.getAttribute('data-month')));
+  }
+
+  function applyRange(s, e) {
+    state.rangeStart = s;
+    state.rangeEnd = e;
+    saveRange();
+    renderRange();
+  }
+
+  function onRangeDateChange(e) {
+    var el = e.target;
+    var d = parseYmd(el.value);
+    if (!d) {
+      setRangeError('날짜를 선택해 주세요. 예: 2026-12-01');
+      el.value = dateKey(el.id === 'rangeStart' ? state.rangeStart : state.rangeEnd);
+      return;
+    }
+    if (el.id === 'rangeStart') applyRange(d, state.rangeEnd);
+    else applyRange(state.rangeStart, d);
+  }
+
+  function onPresetClick(e) {
+    var b = e.target.closest('[data-preset]');
+    if (!b) return;
+    var pr = presetRange(b.getAttribute('data-preset'));
+    applyRange(pr[0], pr[1]);
+  }
+
+  function onRangeListClick(e) {
+    var chip = e.target.closest('.dchip');
+    if (!chip) return;
+    var d = parseYmd(chip.getAttribute('data-date'));
+    if (!d) return;
+    state.cursor = d;
+    state.confirmId = null;
+    setView('day');
+  }
+
+  /* ---------- CSV ---------- */
+
+  function csvCell(v) {
+    var s = String(v == null ? '' : v);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function setNote(text) {
+    var el = $('#csvNote');
+    el.textContent = text;
+    if (state.noteTimer) clearTimeout(state.noteTimer);
+    state.noteTimer = setTimeout(function () {
+      el.textContent = '';
+      state.noteTimer = 0;
+    }, 6000);
+  }
+
+  function downloadCsv(filename, lines) {
+    var csv = '\uFEFF' + lines.join('\r\n') + '\r\n';
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+
+    setTimeout(function () {
+      try {
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (e) { /* ignore */ }
+    }, 1500);
+
+    setNote(filename + ' 저장을 시작했어요.');
+  }
+
+  function exportCsv() {
+    if (!state.workers.length) {
+      setNote('등록된 사람이 없어 저장할 기록이 없어요.');
+      return;
+    }
+    if (state.view === 'year') exportYearCsv();
+    else if (state.view === 'range') exportRangeCsv();
+    else exportMonthCsv();
+  }
+
+  function exportRangeCsv() {
+    var s = state.rangeStart;
+    var e = state.rangeEnd;
+
+    if (s > e) {
+      setNote('시작일이 종료일보다 늦어 저장할 수 없어요.');
+      return;
+    }
+
+    var per = rangeStats(s, e);
+    var head = ['이름', '출근일수', '출근날짜'];
+    var lines = [head.map(csvCell).join(',')];
+
+    state.workers.forEach(function (w) {
+      var days = per[w.id];
+      lines.push([w.name, String(days.length), days.join('; ')].map(csvCell).join(','));
+    });
+
+    downloadCsv('출근기록표_' + dateKey(s) + '_' + dateKey(e) + '.csv', lines);
+  }
+
+  function exportYearCsv() {
+    var y = state.cursor.getFullYear();
+    var matrix = yearMatrix(y);
+    var i, j;
+
+    var head = ['이름'];
+    for (i = 1; i <= 12; i++) head.push(i + '월');
+    head.push('연간합계');
+
+    var lines = [head.map(csvCell).join(',')];
+
+    state.workers.forEach(function (w) {
+      var row = [w.name];
+      var months = matrix[w.id];
+      for (j = 0; j < 12; j++) row.push(String(months[j]));
+      row.push(String(yearTotalOf(months)));
+      lines.push(row.map(csvCell).join(','));
+    });
+
+    downloadCsv('출근기록표_' + y + '년_연간요약.csv', lines);
+  }
+
+  function exportMonthCsv() {
+    var y = state.cursor.getFullYear();
+    var m = state.cursor.getMonth() + 1;
+    var dim = daysInMonth(y, m);
+    var d;
+
+    var head = ['이름'];
+    for (d = 1; d <= dim; d++) head.push(d + '일');
+    head.push('합계');
+
+    var lines = [head.map(csvCell).join(',')];
+
+    state.workers.forEach(function (w) {
+      var row = [w.name];
+      var n = 0;
+      for (d = 1; d <= dim; d++) {
+        var on = hasAtt(y + '-' + pad2(m) + '-' + pad2(d), w.id);
+        if (on) n++;
+        row.push(on ? 'O' : '');
+      }
+      row.push(String(n));
+      lines.push(row.map(csvCell).join(','));
+    });
+
+    downloadCsv('출근기록표_' + y + '-' + pad2(m) + '.csv', lines);
+  }
+
+  /* ---------- bind ---------- */
+
+  function bind() {
+    $('#prevMonth').addEventListener('click', function () { shiftMonth(-1); });
+    $('#nextMonth').addEventListener('click', function () { shiftMonth(1); });
+    $('#todayBtn').addEventListener('click', function () {
+      state.cursor = todayMidnight();
+      state.confirmId = null;
+      renderAll({ centerDay: true });
+    });
+
+    $('#prevDay').addEventListener('click', function () { shiftDay(-1); });
+    $('#nextDay').addEventListener('click', function () { shiftDay(1); });
+
+    $('#prevYear').addEventListener('click', function () { shiftYear(-1); });
+    $('#nextYear').addEventListener('click', function () { shiftYear(1); });
+    $('#thisYearBtn').addEventListener('click', function () {
+      state.cursor = todayMidnight();
+      state.confirmId = null;
+      renderAll({ centerDay: true });
+    });
+
+    $('#tabDay').addEventListener('click', function () { setView('day'); });
+    $('#tabMonth').addEventListener('click', function () { setView('month'); });
+    $('#tabYear').addEventListener('click', function () { setView('year'); });
+    $('#tabRange').addEventListener('click', function () { setView('range'); });
+
+    $('#rangeStart').addEventListener('change', onRangeDateChange);
+    $('#rangeEnd').addEventListener('change', onRangeDateChange);
+    $('#rangePresets').addEventListener('click', onPresetClick);
+    $('#rangeList').addEventListener('click', onRangeListClick);
+
+    $('#addToggle').addEventListener('click', openAdd);
+    $('#addCancel').addEventListener('click', closeAdd);
+    $('#addForm').addEventListener('submit', submitAdd);
+    $('#newName').addEventListener('input', clearAddError);
+
+    $('#swatches').addEventListener('click', function (e) {
+      var b = e.target.closest('.sw');
+      if (!b) return;
+      state.newColor = b.getAttribute('data-color');
+      renderSwatches();
+    });
+
+    $('#workerList').addEventListener('click', onBoardClick);
+    $('#dayStrip').addEventListener('click', onStripClick);
+    $('#dayCards').addEventListener('click', onCardsClick);
+    $('#monthTable').addEventListener('click', onTableClick);
+    $('#monthTable').addEventListener('keydown', onTableKey);
+    $('#yearTable').addEventListener('click', onYearTableClick);
+    $('#yearTable').addEventListener('keydown', onYearTableKey);
+    $('#csvBtn').addEventListener('click', exportCsv);
+  }
+
+  /* ---------- sync: Supabase realtime, with local cache fallback ---------- */
+
+  function setStatus(s) {
+    RL.status = s;
+    renderPill();
+  }
+
+  function renderPill() {
+    var pill = document.getElementById('syncPill');
+    var text = document.getElementById('syncText');
+    if (!pill || !text) return;
+
+    var look = 'local';
+    var label = '기기 저장';
+
+    if (RL.enabled) {
+      if (RL.status === 'online') { look = 'online'; label = '실시간 동기화 중'; }
+      else if (RL.status === 'connecting') { look = 'connecting'; label = '연결 중'; }
+      else if (RL.status === 'offline') { look = 'offline'; label = '오프라인'; }
+      else { look = 'connecting'; label = '연결 준비'; }
+    }
+
+    pill.setAttribute('data-state', look);
+    text.textContent = label;
+    pill.title = RL.enabled
+      ? (RL.status === 'online'
+          ? '직원 모두의 화면과 실시간으로 함께 저장됩니다'
+          : '연결되면 자동으로 다시 맞춰요. 지금 입력한 내용도 이 기기에 남아 있어요')
+      : '실시간 공유 연결 전이라 이 기기에만 저장됩니다';
+  }
+
+  function savePending() {
+    try {
+      if (!RL.pending.length) LS.removeItem(PENDING_KEY);
+      else LS.setItem(PENDING_KEY, JSON.stringify(RL.pending));
+    } catch (e) { /* ignore */ }
+  }
+
+  function loadPending() {
+    try {
+      var raw = LS.getItem(PENDING_KEY);
+      if (!raw) return;
+      var arr = JSON.parse(raw);
+      if (Object.prototype.toString.call(arr) !== '[object Array]') return;
+      RL.pending = arr.filter(function (o) {
+        return o && (o.type === 'set' || o.type === 'del') && typeof o.key === 'string';
+      });
+    } catch (e) { /* ignore */ }
+  }
+
+  function queueOp(op) {
+    if (!RL.enabled) return;
+    RL.pending.push(op);
+    savePending();
+    flushOps();
+  }
+
+  function flushOps() {
+    if (!RL.enabled || !RL.client || !RL.snapshotDone || RL.flushing || !RL.pending.length) return;
+
+    RL.flushing = true;
+    var type = RL.pending[0].type;
+    var run = [];
+
+    while (RL.pending.length && RL.pending[0].type === type && run.length < 100) {
+      run.push(RL.pending.shift());
+    }
+
+    pushRun(type, run).then(function () {
+      savePending();
+      RL.flushing = false;
+      if (RL.pending.length) { flushOps(); return; }
+      if (RL.status === 'offline') setStatus('online');
+    }, function () {
+      RL.pending = run.concat(RL.pending);
+      savePending();
+      RL.flushing = false;
+      if (RL.status !== 'offline') setStatus('offline');
+      scheduleRetry();
+    });
+  }
+
+  function pushRun(type, ops) {
+    return new Promise(function (resolve, reject) {
+      if (!RL.client) { reject(new Error('no client')); return; }
+
+      var q;
+
+      if (type === 'del') {
+        q = RL.client
+          .from('attendance_kv')
+          .delete()
+          .in('key', ops.map(function (o) { return o.key; }));
+      } else {
+        var now = new Date().toISOString();
+        q = RL.client
+          .from('attendance_kv')
+          .upsert(ops.map(function (o) {
+            return { key: o.key, value: o.value, updated_at: now };
+          }), { onConflict: 'key' });
+      }
+
+      Promise.resolve(q).then(function (res) {
+        if (res && res.error) reject(res.error);
+        else resolve(res);
+      }, reject);
+    });
+  }
+
+  function ensureLib(ms) {
+    return new Promise(function (resolve) {
+      if (window.supabase && window.supabase.createClient) { resolve(true); return; }
+      var t0 = Date.now();
+      var iv = setInterval(function () {
+        if (window.supabase && window.supabase.createClient) {
+          clearInterval(iv);
+          resolve(true);
+          return;
+        }
+        if (Date.now() - t0 >= ms) {
+          clearInterval(iv);
+          resolve(false);
+        }
+      }, 200);
+    });
+  }
+
+  function attachChannel() {
+    if (!RL.client || RL.channel) return;
+
+    liveBuffer = [];
+    liveCollecting = true;
+
+    RL.channel = RL.client
+      .channel('attendance_kv_shared')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'attendance_kv' }, function (payload) {
+        if (liveCollecting) { liveBuffer.push(payload); return; }
+        applyRemoteChange(payload);
+      })
+      .subscribe(function (st) {
+        if (st === 'SUBSCRIBED') {
+          if (RL.snapshotDone) setStatus('online');
+          return;
+        }
+        if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') {
+          if (RL.snapshotDone) setStatus('offline');
+          scheduleRetry();
+        }
+      });
+  }
+
+  function bootRemote() {
+    if (!RL.enabled) { setStatus('local'); return; }
+
+    if (RL.client) {
+      attachChannel();
+      loadSnapshot();
+      return;
+    }
+
+    setStatus('connecting');
+
+    ensureLib(9000).then(function (ok) {
+      if (!ok) {
+        setStatus('offline');
+        scheduleRetry();
+        return;
+      }
+
+      try {
+        RL.client = window.supabase.createClient(RL.url, RL.key, {
+          auth: { persistSession: false, autoRefreshToken: false },
+          realtime: { params: { eventsPerSecond: 10 } }
+        });
+      } catch (e) {
+        setStatus('offline');
+        scheduleRetry();
+        return;
+      }
+
+      attachChannel();
+      loadSnapshot();
+    });
+  }
+
+  function loadSnapshot() {
+    if (!RL.client || RL.loading) return;
+    RL.loading = true;
+
+    RL.client
+      .from('attendance_kv')
+      .select('key,value')
+      .then(function (res) {
+        RL.loading = false;
+
+        if (!res || res.error) {
+          setStatus('offline');
+          scheduleRetry();
+          return;
+        }
+
+        applySnapshot(res.data || []);
+        RL.snapshotDone = true;
+        RL.retry = 0;
+
+        liveCollecting = false;
+        var buffered = liveBuffer;
+        liveBuffer = [];
+        buffered.forEach(applyRemoteChange);
+
+        reload();
+        renderAll({});
+
+        setStatus('online');
+        flushOps();
+      }, function () {
+        RL.loading = false;
+        setStatus('offline');
+        scheduleRetry();
+      });
+  }
+
+  function applySnapshot(rows) {
+    var drop = [];
+    var i;
+
+    try {
+      for (i = 0; i < LS.length; i++) {
+        var k = LS.key(i);
+        if (k && (k.indexOf('att:') === 0 || k.indexOf('worker:') === 0)) drop.push(k);
+      }
+    } catch (e) { /* ignore */ }
+
+    drop.forEach(function (k) { LS.removeItem(k); });
+
+    rows.forEach(function (r) {
+      if (!r || !r.key || r.value == null) return;
+      if (!/^(att:|worker:)/.test(String(r.key))) return;
+      LS.setItem(String(r.key), String(r.value));
+    });
+
+    // Anything this device changed while it could not reach the server still wins locally.
+    RL.pending.forEach(function (op) {
+      if (!/^(att:|worker:)/.test(op.key)) return;
+      if (op.type === 'del') LS.removeItem(op.key);
+      else LS.setItem(op.key, op.value);
+    });
+  }
+
+  function applyRemoteChange(p) {
+    if (!p || !p.eventType) return;
+
+    var key = p.eventType === 'DELETE' ? (p.old && p.old.key) : (p.new && p.new.key);
+    key = key == null ? '' : String(key);
+
+    if (!/^(att:|worker:)/.test(key)) return;
+
+    if (p.eventType === 'DELETE') {
+      LS.removeItem(key);
+    } else if (p.new && p.new.value != null) {
+      LS.setItem(key, String(p.new.value));
+    } else {
+      return;
+    }
+
+    scheduleRender();
+  }
+
+  function scheduleRender() {
+    if (renderTimer) return;
+    renderTimer = setTimeout(function () {
+      renderTimer = 0;
+      reload();
+      renderAll({});
+    }, 70);
+  }
+
+  function scheduleRetry() {
+    if (!RL.enabled || RL.retryTimer) return;
+
+    var delay = Math.min(30000, 2000 * Math.pow(2, Math.min(RL.retry, 3)));
+    RL.retry += 1;
+
+    RL.retryTimer = setTimeout(function () {
+      RL.retryTimer = 0;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        scheduleRetry();
+        return;
+      }
+      bootRemote();
+    }, delay);
+  }
+
+  function startSync() {
+    if (!RL.enabled) { setStatus('local'); return; }
+    if (RL.started) return;
+    RL.started = true;
+    bootRemote();
+  }
+
+  /* ---------- lock screen ---------- */
+
+  var PIN = '4559';
+  var LOCK_KEY = 'attendance:unlocked';
+  var pinBuf = '';
+  var pinBusy = false;
+  var pinTimer = 0;
+
+  function isUnlocked() {
+    try { return SS.getItem(LOCK_KEY) === '1'; } catch (e) { return false; }
+  }
+
+  function renderPin() {
+    var box = document.getElementById('pinDots');
+    if (!box) return;
+    var html = '';
+    var i;
+    for (i = 0; i < 4; i++) {
+      html += '<span class="pin-dot' + (i < pinBuf.length ? ' on' : '') + '"></span>';
+    }
+    box.innerHTML = html;
+  }
+
+  function showLockError(msg) {
+    var el = document.getElementById('lockErr');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+
+  function shakeLock() {
+    var card = document.getElementById('lockCard');
+    if (!card) return;
+    card.classList.remove('shake');
+    void card.offsetWidth;
+    card.classList.add('shake');
+  }
+
+  function pressKey(k) {
+    if (k === 'del') {
+      if (pinTimer) { clearTimeout(pinTimer); pinTimer = 0; }
+      pinBuf = pinBuf.slice(0, -1);
+      showLockError('');
+      renderPin();
+      return;
+    }
+
+    if (k === 'ok') { submitPin(); return; }
+    if (!/^[0-9]$/.test(k)) return;
+    if (pinBuf.length >= 4) return;
+
+    pinBuf += k;
+    showLockError('');
+    renderPin();
+
+    if (pinBuf.length === 4) {
+      pinTimer = setTimeout(function () { pinTimer = 0; submitPin(); }, 130);
+    }
+  }
+
+  function submitPin() {
+    if (pinTimer) { clearTimeout(pinTimer); pinTimer = 0; }
+    if (pinBusy) return;
+    if (pinBuf.length !== 4) { shakeLock(); return; }
+
+    pinBusy = true;
+
+    if (pinBuf === PIN) {
+      pinBuf = '';
+      renderPin();
+      showLockError('');
+      try { SS.setItem(LOCK_KEY, '1'); } catch (e) { /* ignore */ }
+      unlockApp();
+    } else {
+      pinBuf = '';
+      renderPin();
+      showLockError('비밀번호가 맞지 않아요. 다시 입력해 주세요.');
+      shakeLock();
+    }
+
+    pinBusy = false;
+  }
+
+  function unlockApp() {
+    var lock = document.getElementById('lockScreen');
+    var app = document.getElementById('app');
+    if (lock) lock.hidden = true;
+    if (app) app.hidden = false;
+
+    reload();
+    renderAll({ centerDay: true });
+    startSync();
+  }
+
+  function showLock() {
+    var lock = document.getElementById('lockScreen');
+    var app = document.getElementById('app');
+    if (app) app.hidden = true;
+    if (lock) lock.hidden = false;
+
+    pinBuf = '';
+    showLockError('');
+    renderPin();
+  }
+
+  function lockNow() {
+    closeModal();
+    try { SS.removeItem(LOCK_KEY); } catch (e) { /* ignore */ }
+    showLock();
+  }
+
+  function bindLock() {
+    var pad = document.getElementById('keypad');
+    if (pad) {
+      pad.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-key]');
+        if (!b) return;
+        pressKey(b.getAttribute('data-key'));
+      });
+    }
+
+    var lockBtn = document.getElementById('lockBtn');
+    if (lockBtn) lockBtn.addEventListener('click', lockNow);
+
+    document.addEventListener('keydown', function (e) {
+      var lock = document.getElementById('lockScreen');
+      if (!lock || lock.hidden) return;
+      if (/^[0-9]$/.test(e.key)) { pressKey(e.key); e.preventDefault(); return; }
+      if (e.key === 'Backspace') { pressKey('del'); e.preventDefault(); return; }
+      if (e.key === 'Enter') { pressKey('ok'); e.preventDefault(); }
+    });
+  }
+
+  /* ---------- confirm modal ---------- */
+
+  function workerById(wid) {
+    var i;
+    for (i = 0; i < state.workers.length; i++) {
+      if (state.workers[i].id === wid) return state.workers[i];
+    }
+    return null;
+  }
+
+  function askToggle(dk, wid) {
+    var w = workerById(wid);
+    var d = parseYmd(dk);
+    if (!w || !d) return;
+
+    var on = hasAtt(dk, wid);
+    var date = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+
+    state.pendingToggle = { dk: dk, wid: wid };
+    state.confirmMode = on ? 'uncheck' : 'check';
+
+    document.getElementById('confirmKicker').textContent = on ? '출근 취소 확인' : '출근 체크 확인';
+    document.getElementById('confirmMsg').textContent = on
+      ? (w.name + '님, ' + date + ' 출근 체크를 취소할까요?')
+      : (w.name + '님, ' + date + ' 출근으로 체크할까요?');
+    document.getElementById('confirmSub').textContent = RL.enabled
+      ? '다른 기기 화면에도 함께 반영됩니다.'
+      : '이 기기에 저장됩니다.';
+
+    var yes = document.getElementById('confirmYes');
+    var no = document.getElementById('confirmNo');
+    yes.textContent = on ? '체크 취소' : '출근 체크';
+    yes.className = 'dlg-btn ' + (on ? 'danger' : 'primary');
+    no.textContent = on ? '닫기' : '취소';
+
+    openModal();
+  }
+
+  function confirmToggle() {
+    var p = state.pendingToggle;
+    var want = state.confirmMode === 'check';
+    closeModal();
+    if (!p) return;
+    setAtt(p.dk, p.wid, want);
+    renderAll({});
+  }
+
+  function openModal() {
+    var m = document.getElementById('confirmModal');
+    if (!m) return;
+
+    m.hidden = false;
+    document.body.classList.add('modal-open');
+
+    var target = state.confirmMode === 'uncheck'
+      ? document.getElementById('confirmNo')
+      : document.getElementById('confirmYes');
+
+    setTimeout(function () {
+      try { target.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    }, 40);
+  }
+
+  function closeModal() {
+    var m = document.getElementById('confirmModal');
+    if (!m) return;
+    m.hidden = true;
+    document.body.classList.remove('modal-open');
+    state.pendingToggle = null;
+  }
+
+  function bindModal() {
+    var scrim = document.getElementById('confirmModal');
+    if (!scrim) return;
+
+    document.getElementById('confirmYes').addEventListener('click', confirmToggle);
+    document.getElementById('confirmNo').addEventListener('click', closeModal);
+
+    scrim.addEventListener('click', function (e) {
+      if (e.target === scrim) closeModal();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (scrim.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); closeModal(); }
+    });
+  }
+
+  /* ---------- start ---------- */
+
+  initRange();
+  bind();
+  bindLock();
+  bindModal();
+  loadPending();
+  renderPin();
+  renderPill();
+
+  window.addEventListener('online', function () {
+    if (!RL.enabled || !RL.started) return;
+    if (!RL.snapshotDone) bootRemote();
+    else { RL.retry = 0; flushOps(); }
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden || !RL.enabled || !RL.started) return;
+    if (RL.status !== 'offline') return;
+    RL.retry = 0;
+    bootRemote();
+  });
+
+  if (isUnlocked()) {
+    unlockApp();
+  } else {
+    showLock();
+  }
+
+  // A save from elsewhere (another tab or device) reloads the page;
+  // values are read from storage again on the next open.
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) {
+      reload();
+      renderAll({});
+    }
+  });
+})();
+</script>
+</body>
+</html>

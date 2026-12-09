@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="출근 기록표">
+  <title>출근 기록표</title>
+  <rect width="512" height="512" fill="#15803D"/>
+  <!-- paper sheet -->
+  <rect x="108" y="120" width="296" height="272" rx="28" fill="#F7F6F2"/>
+  <!-- calendar header band -->
+  <path d="M136 120h240a28 28 0 0 1 28 28v34H108v-34a28 28 0 0 1 28-28z" fill="#0E5C2B"/>
+  <!-- binder rings -->
+  <rect x="174" y="94" width="22" height="50" rx="11" fill="#F7F6F2"/>
+  <rect x="316" y="94" width="22" height="50" rx="11" fill="#F7F6F2"/>
+  <!-- day marks -->
+  <g fill="#CFCBBE">
+    <rect x="142" y="214" width="20" height="20" rx="6"/>
+    <rect x="200" y="214" width="20" height="20" rx="6"/>
+    <rect x="258" y="214" width="20" height="20" rx="6"/>
+    <rect x="142" y="268" width="20" height="20" rx="6"/>
+    <rect x="200" y="268" width="20" height="20" rx="6"/>
+    <rect x="142" y="322" width="20" height="20" rx="6"/>
+    <rect x="200" y="322" width="20" height="20" rx="6"/>
+  </g>
+  <!-- ink stamp: check -->
+  <g transform="rotate(-8 318 310)">
+    <circle cx="318" cy="310" r="50" fill="none" stroke="#15803D" stroke-width="9"/>
+    <path d="M294 311l17 18 32-37" fill="none" stroke="#15803D" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
