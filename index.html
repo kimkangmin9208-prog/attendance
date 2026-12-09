@@ -554,10 +554,52 @@
     flex: 1;
     min-width: 0;
     display: flex;
-    align-items: baseline;
     justify-content: center;
-    gap: 8px;
-    overflow: hidden;
+  }
+
+  .daypick {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    min-width: 0;
+    height: 38px;
+    padding: 0 11px 0 10px;
+    border: 1px solid var(--rule-2);
+    border-radius: 999px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    transition: background .15s ease, border-color .15s ease, transform .1s ease, box-shadow .15s ease;
+  }
+
+  .daypick:active { background: var(--card-2); transform: scale(.98); }
+
+  .daypick[aria-expanded="true"] {
+    border-color: var(--stamp);
+    box-shadow: 0 0 0 3px var(--stamp-bg);
+  }
+
+  .daypick > svg.ico {
+    flex: none;
+    width: 15px;
+    height: 15px;
+    color: var(--stamp);
+  }
+
+  .daypick > svg.caret {
+    flex: none;
+    width: 9px;
+    height: 9px;
+    color: var(--ink-3);
+    transition: transform .18s ease;
+  }
+
+  .daypick[aria-expanded="true"] > svg.caret { transform: rotate(180deg); }
+
+  .daytoday {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 12px;
   }
 
   .dnum {
@@ -568,6 +610,25 @@
     white-space: nowrap;
   }
 
+  .daypick .dnum {
+    min-width: 0;
+    font-size: 15.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .daypick .dwd {
+    min-width: 0;
+    font-size: 11.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (max-width: 359px) {
+    .daypick .dwd { display: none; }
+    .daypick { gap: 5px; padding: 0 9px 0 8px; }
+  }
+
   .dwd {
     font-size: 12px;
     color: var(--ink-3);
@@ -576,6 +637,192 @@
 
   .dwd.sat { color: var(--sat-ink); }
   .dwd.sun { color: var(--sun-ink); }
+
+  /* ---------- calendar picker ---------- */
+
+  .calscrim {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+    background: rgba(20, 22, 18, .38);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+  }
+
+  .calcard {
+    width: 100%;
+    max-width: 348px;
+    padding: 13px 13px 11px;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 18px;
+    box-shadow: 0 26px 64px -22px rgba(18, 16, 8, .55);
+    animation: dialog-in .18s cubic-bezier(.2, .8, .3, 1) both;
+  }
+
+  .calhead {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-bottom: 7px;
+  }
+
+  .calnav {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--ink-2);
+    font-size: 9px;
+    transition: background .15s ease, transform .1s ease;
+  }
+
+  .calnav:active { background: var(--card-2); transform: scale(.94); }
+
+  .callabel {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .caltoday {
+    flex: none;
+    height: 30px;
+    padding: 0 11px;
+    border: 1px solid var(--rule-2);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 650;
+  }
+
+  .caltoday:active { background: var(--card-2); }
+
+  .calclose {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--ink-3);
+    font-size: 13px;
+    line-height: 1;
+  }
+
+  .calclose:active { background: var(--card-2); }
+
+  .calwds,
+  .calgrid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+
+  .calwds { margin-bottom: 3px; }
+
+  .calwd {
+    padding-bottom: 5px;
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 650;
+    letter-spacing: .04em;
+    color: var(--ink-3);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .calwd.sun { color: var(--sun-ink); }
+  .calwd.sat { color: var(--sat-ink); }
+
+  .calcell {
+    position: relative;
+    height: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: transparent;
+    transition: background .12s ease;
+  }
+
+  .calcell:active { background: var(--card-2); }
+
+  .calcell .cdn {
+    font-family: var(--mono);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  .calcell.sun .cdn { color: var(--sun-ink); }
+  .calcell.sat .cdn { color: var(--sat-ink); }
+
+  .calcell.out { opacity: .3; }
+
+  .calcell.today {
+    border-color: var(--stamp-line);
+    background: var(--stamp-bg);
+  }
+
+  .calcell.today .cdn { color: var(--stamp-strong); }
+
+  .calcell.sel {
+    background: var(--stamp);
+    border-color: var(--stamp);
+    box-shadow: 0 8px 16px -10px rgba(21, 128, 61, .9);
+  }
+
+  .calcell.sel:active { background: var(--stamp); }
+
+  .calcell.sel .cdn { color: var(--paper); }
+
+  .calcell .cdot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--stamp);
+    opacity: 0;
+    transition: opacity .12s ease;
+  }
+
+  .calcell .cdot.show { opacity: 1; }
+
+  .calcell.sel .cdot { background: var(--paper); }
+
+  .calfoot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 9px 2px 0;
+    font-size: 10.5px;
+    line-height: 1.3;
+    color: var(--ink-3);
+  }
+
+  .calfoot .legdot {
+    flex: none;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--stamp);
+  }
 
   /* day strip */
 
@@ -902,6 +1149,20 @@
   .matrix td.cell.sat { background: var(--sat-bg); }
   .matrix td.cell.sun { background: var(--sun-bg); }
   .matrix td.cell.on { background: var(--stamp-bg); }
+
+  .matrix td.cell.has-note { position: relative; }
+
+  .matrix td.cell.has-note::after {
+    content: "";
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--stamp);
+    opacity: .7;
+  }
 
   .matrix tr:last-child td.cell { border-bottom: 0; }
 
@@ -1234,6 +1495,13 @@
 
   .dchip.sat .dw { color: var(--sat-ink); }
   .dchip.sun .dw { color: var(--sun-ink); }
+
+  .dchip.has-note {
+    position: relative;
+    border-color: var(--stamp-line);
+    background: var(--stamp-bg);
+    color: var(--stamp-strong);
+  }
   .dchip:active { background: var(--stamp-bg); }
 
   .rnone {
@@ -1598,6 +1866,113 @@
   @media (prefers-color-scheme: dark) {
     .dlg-btn.primary { color: #0B1A10; }
   }
+
+  /* ---------- 현장·작업 메모 ---------- */
+
+  .note-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 1px;
+  }
+
+  .note-label {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: .01em;
+    color: var(--ink-2);
+  }
+
+  .note-label span { font-weight: 500; color: var(--ink-3); }
+
+  .note-input {
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--rule-2);
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+  }
+
+  .note-input::placeholder { color: var(--ink-3); font-size: 12.5px; }
+
+  .note-input:focus {
+    outline: none;
+    border-color: var(--stamp);
+    box-shadow: 0 0 0 3px var(--stamp-bg);
+  }
+
+  .note-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    max-height: 74px;
+    overflow-y: auto;
+  }
+
+  .nchip {
+    max-width: 100%;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--rule-2);
+    border-radius: 999px;
+    background: var(--card-2);
+    color: var(--ink-2);
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .nchip:active { background: var(--stamp-bg); border-color: var(--stamp-line); }
+
+  .nchip[aria-pressed="true"] {
+    border-color: var(--stamp);
+    background: var(--stamp-bg);
+    color: var(--stamp-strong);
+  }
+
+  .dlg-note {
+    margin: 0;
+    padding: 8px 10px;
+    background: var(--paper);
+    border-left: 3px solid var(--stamp-line);
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--ink-2);
+    word-break: break-all;
+  }
+
+  .dlg-note b { color: var(--ink); font-weight: 700; }
+
+  .wnote {
+    display: block;
+    max-width: 100%;
+    font-size: 11.5px;
+    line-height: 1.3;
+    color: var(--ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .wnote::before {
+    content: "·";
+    margin-right: 4px;
+    font-weight: 700;
+    opacity: .7;
+  }
+
+  .wcard.on .wnote { color: var(--stamp-strong); }
 </style>
 </head>
 <body>
@@ -1693,10 +2068,17 @@
     <div class="daybar">
       <button type="button" class="navbtn" id="prevDay" aria-label="이전 날">◀</button>
       <div class="daylabel">
-        <span class="dnum" id="dayNum">12월 7일</span>
-        <span class="dwd" id="dayWd">월요일</span>
+        <button type="button" class="daypick" id="dayPick" aria-haspopup="dialog" aria-expanded="false" aria-controls="calModal" aria-label="달력에서 날짜 고르기" title="달력에서 날짜 고르기">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M8.5 14h.01M12 14h.01M15.5 14h.01M8.5 17.5h.01M12 17.5h.01"/>
+          </svg>
+          <span class="dnum" id="dayNum">12월 7일</span>
+          <span class="dwd" id="dayWd">월요일</span>
+          <svg class="caret" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
       </div>
       <button type="button" class="navbtn" id="nextDay" aria-label="다음 날">▶</button>
+      <button type="button" class="todaybtn daytoday" id="dayTodayBtn">오늘</button>
     </div>
     <div class="strip" id="dayStrip" aria-label="날짜 선택"></div>
     <div class="cards" id="dayCards"></div>
@@ -1774,10 +2156,33 @@
     <p class="dlg-kicker" id="confirmKicker">출근 체크 확인</p>
     <p class="dlg-msg" id="confirmMsg"></p>
     <p class="dlg-sub" id="confirmSub"></p>
+    <p class="dlg-note" id="confirmNote" hidden></p>
+    <div class="note-wrap" id="noteWrap" hidden>
+      <label class="note-label" for="noteInput">현장 · 작업 내용 <span>(선택)</span></label>
+      <input type="text" class="note-input" id="noteInput" placeholder="예: 소호동 아파트 · 목공" maxlength="60" autocomplete="off" enterkeyhint="done" aria-label="현장 · 작업 내용">
+      <div class="note-chips" id="noteChips" role="group" aria-label="최근 메모" hidden></div>
+    </div>
     <div class="dlg-actions">
       <button type="button" class="dlg-btn" id="confirmNo">취소</button>
       <button type="button" class="dlg-btn primary" id="confirmYes">출근 체크</button>
     </div>
+  </div>
+</div>
+
+<div class="calscrim" id="calModal" hidden>
+  <div class="calcard" role="dialog" aria-modal="true" aria-labelledby="calTitle" aria-describedby="calFoot">
+    <div class="calhead">
+      <button type="button" class="calnav" id="calPrev" aria-label="이전 달">◀</button>
+      <div class="callabel" id="calTitle">2026년 12월</div>
+      <button type="button" class="calnav" id="calNext" aria-label="다음 달">▶</button>
+      <button type="button" class="caltoday" id="calToday">오늘</button>
+      <button type="button" class="calclose" id="calClose" aria-label="달력 닫기">✕</button>
+    </div>
+    <div class="calwds" aria-hidden="true">
+      <span class="calwd sun">일</span><span class="calwd">월</span><span class="calwd">화</span><span class="calwd">수</span><span class="calwd">목</span><span class="calwd">금</span><span class="calwd sat">토</span>
+    </div>
+    <div class="calgrid" id="calGrid" role="grid" aria-label="날짜 선택"></div>
+    <p class="calfoot" id="calFoot"><span class="legdot" aria-hidden="true"></span>점이 있는 날은 출근 기록이 있어요</p>
   </div>
 </div>
 
@@ -1905,11 +2310,40 @@
     return isFinite(n) ? n : (fallback || 0);
   }
 
+  /* ---------- attendance value: '1' or {"v":1,"note":"..."} ---------- */
+
+  var NOTE_MAX = 60;
+
+  function normalizeNote(s) {
+    return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, NOTE_MAX);
+  }
+
+  function parseAttValue(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    if (s.charAt(0) === '{') {
+      try {
+        var o = JSON.parse(s);
+        if (o && typeof o === 'object') return { note: normalizeNote(o.note) };
+      } catch (e) { /* fall through: treat as plain record */ }
+    }
+    return { note: '' };
+  }
+
+  function attValue(note) {
+    var n = normalizeNote(note);
+    return n ? JSON.stringify({ v: 1, note: n }) : '1';
+  }
+
+  function mdLabel(dk) {
+    return Number(dk.slice(5, 7)) + '/' + Number(dk.slice(8, 10));
+  }
+
   /* ---------- state ---------- */
 
   var state = {
     workers: [],
     att: new Set(),
+    notes: {},
     cursor: todayMidnight(),
     view: 'day',
     addOpen: false,
@@ -1973,6 +2407,7 @@
   function reload() {
     var workers = [];
     var att = new Set();
+    var notes = {};
     var keys = [];
     var i;
 
@@ -1994,7 +2429,11 @@
         }
       } else if (k.indexOf('att:') === 0) {
         var body = k.slice(4);
-        if (/^\d{4}-\d{2}-\d{2}:.+$/.test(body)) att.add(body);
+        if (/^\d{4}-\d{2}-\d{2}:.+$/.test(body)) {
+          att.add(body);
+          var note = parseAttValue(LS.getItem(k)).note;
+          if (note) notes[body] = note;
+        }
       }
     });
 
@@ -2004,9 +2443,47 @@
 
     state.workers = workers;
     state.att = att;
+    state.notes = notes;
   }
 
   function hasAtt(dk, wid) { return state.att.has(dk + ':' + wid); }
+
+  function attNote(dk, wid) { return state.notes[dk + ':' + wid] || ''; }
+
+  function noteList(wid, y, m) {
+    var out = [];
+    Object.keys(state.notes).forEach(function (body) {
+      var dk = body.slice(0, 10);
+      if (body.slice(11) !== wid) return;
+      if (Number(dk.slice(0, 4)) !== y) return;
+      if (m && Number(dk.slice(5, 7)) !== m) return;
+      out.push({ dk: dk, note: state.notes[body] });
+    });
+    out.sort(function (a, b) { return a.dk < b.dk ? -1 : (a.dk > b.dk ? 1 : 0); });
+    return out;
+  }
+
+  function recentNotes(limit) {
+    var list = [];
+    var seen = {};
+    var out = [];
+
+    Object.keys(state.notes).forEach(function (body) {
+      var note = state.notes[body];
+      if (note) list.push({ dk: body.slice(0, 10), note: note });
+    });
+
+    list.sort(function (a, b) { return a.dk < b.dk ? 1 : (a.dk > b.dk ? -1 : 0); });
+
+    list.forEach(function (r) {
+      if (out.length >= limit) return;
+      if (seen[r.note]) return;
+      seen[r.note] = true;
+      out.push(r.note);
+    });
+
+    return out;
+  }
 
   function countFor(wid, ym) {
     var n = 0;
@@ -2050,7 +2527,7 @@
     return n;
   }
 
-  function setAtt(dk, wid, want) {
+  function setAtt(dk, wid, want, note) {
     var body = dk + ':' + wid;
     var key = 'att:' + body;
     var has = state.att.has(body);
@@ -2058,12 +2535,17 @@
     if (want === has) return;
 
     if (want) {
-      storeSet(key, '1');
+      var val = attValue(note);
+      var clean = parseAttValue(val).note;
+      storeSet(key, val);
       state.att.add(body);
+      if (clean) state.notes[body] = clean;
+      else delete state.notes[body];
       if (dk === dateKey(state.cursor)) state.stampId = wid;
     } else {
       storeDel(key);
       state.att.delete(body);
+      delete state.notes[body];
     }
   }
 
@@ -2152,11 +2634,14 @@
   function renderDayBar() {
     var d = state.cursor;
     var wd = d.getDay();
-    $('#dayNum').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
-    var label = $('#dayWd');
-    label.textContent = WD[wd] + '요일';
-    label.classList.toggle('sat', wd === 6);
-    label.classList.toggle('sun', wd === 0);
+    var label = (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+    $('#dayNum').textContent = label;
+    var wdEl = $('#dayWd');
+    wdEl.textContent = WD[wd] + '요일';
+    wdEl.classList.toggle('sat', wd === 6);
+    wdEl.classList.toggle('sun', wd === 0);
+    var pick = $('#dayPick');
+    if (pick) pick.setAttribute('aria-label', d.getFullYear() + '년 ' + label + ' ' + WD[wd] + '요일 · 달력에서 날짜 고르기');
   }
 
   function renderStrip(center) {
@@ -2217,11 +2702,13 @@
 
     box.innerHTML = state.workers.map(function (w) {
       var on = hasAtt(dk, w.id);
+      var note = on ? attNote(dk, w.id) : '';
       var drop = (on && state.stampId === w.id) ? ' drop' : '';
       return '<button type="button" class="wcard' + (on ? ' on' : '') + '" data-wid="' + esc(w.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" style="--c:' + safeColor(w.color) + '">' +
                '<span class="wmeta">' +
                  '<span class="wname">' + esc(w.name) + '</span>' +
                  '<span class="wsub">' + (on ? '출근으로 기록됨' : '눌러서 출근 체크') + '</span>' +
+                 (note ? '<span class="wnote">' + esc(note) + '</span>' : '') +
                '</span>' +
                '<span class="stamp ' + (on ? 'on' + drop : 'off') + '">' + (on ? '출근' : '미출근') + '</span>' +
              '</button>';
@@ -2277,13 +2764,16 @@
         var wd = dt.getDay();
         var on = hasAtt(dk, w.id);
         if (on) n++;
+        var cellNote = on ? attNote(dk, w.id) : '';
         var cls = 'cell';
         if (wd === 6) cls += ' sat';
         if (wd === 0) cls += ' sun';
         if (on) cls += ' on';
+        if (on && cellNote) cls += ' has-note';
         cells += '<td class="' + cls + '" data-wid="' + esc(w.id) + '" data-date="' + dk + '" ' +
                  'role="button" tabindex="0" aria-pressed="' + (on ? 'true' : 'false') + '" ' +
-                 'aria-label="' + esc(w.name) + ' ' + m + '월 ' + d + '일 ' + (on ? '출근' : '미출근') + '">' +
+                 'title="' + esc(w.name + ' · ' + m + '월 ' + d + '일 ' + (on ? '출근' : '미출근') + (cellNote ? ' · ' + cellNote : '')) + '" ' +
+                 'aria-label="' + esc(w.name) + ' ' + m + '월 ' + d + '일 ' + (on ? '출근' : '미출근') + (cellNote ? ', 현장 ' + cellNote : '') + '">' +
                  (on ? '<span class="tick">✓</span>' : '') +
                  '</td>';
       }
@@ -2471,8 +2961,11 @@
             var cls = 'dchip';
             if (wd === 6) cls += ' sat';
             if (wd === 0) cls += ' sun';
+            var note = attNote(dk, w.id);
+            if (note) cls += ' has-note';
             return '<button type="button" class="' + cls + '" data-date="' + dk + '" ' +
-                     'aria-label="' + esc(w.name) + ' ' + (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일로 이동">' +
+                     'title="' + esc((dt.getMonth() + 1) + '월 ' + dt.getDate() + '일' + (note ? ' · ' + note : '')) + '" ' +
+                     'aria-label="' + esc(w.name) + ' ' + (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일로 이동' + (note ? ', 현장 ' + note : '') + '">' +
                      '<span>' + (dt.getMonth() + 1) + '/' + dt.getDate() + '</span>' +
                      '<span class="dw">(' + WD[wd] + ')</span>' +
                    '</button>';
@@ -2509,6 +3002,7 @@
     renderMonthTable();
     renderYearTable();
     renderRange();
+    if (calIsOpen()) renderCal();
   }
 
   /* ---------- navigation ---------- */
@@ -2545,6 +3039,156 @@
     state.view = v;
     try { SS.setItem(VIEW_KEY, v); } catch (e) { /* ignore */ }
     renderAll({ centerDay: v === 'day' });
+  }
+
+  /* ---------- calendar picker ---------- */
+
+  var cal = { y: 0, m: 0 };
+
+  function calIsOpen() {
+    var m = document.getElementById('calModal');
+    return !!(m && !m.hidden);
+  }
+
+  function openCal() {
+    var modal = document.getElementById('calModal');
+    if (!modal) return;
+    cal.y = state.cursor.getFullYear();
+    cal.m = state.cursor.getMonth() + 1;
+    renderCal();
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    var pick = document.getElementById('dayPick');
+    if (pick) pick.setAttribute('aria-expanded', 'true');
+    setTimeout(function () {
+      var target = document.querySelector('#calGrid .sel') || document.getElementById('calToday');
+      if (target) { try { target.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+    }, 40);
+  }
+
+  function closeCal() {
+    var modal = document.getElementById('calModal');
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    document.body.classList.remove('modal-open');
+    var pick = document.getElementById('dayPick');
+    if (pick) {
+      pick.setAttribute('aria-expanded', 'false');
+      try { pick.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    }
+  }
+
+  function shiftCal(delta) {
+    var probe = new Date(cal.y, cal.m - 1 + delta, 1);
+    cal.y = probe.getFullYear();
+    cal.m = probe.getMonth() + 1;
+    renderCal();
+  }
+
+  function renderCal() {
+    var grid = document.getElementById('calGrid');
+    var title = document.getElementById('calTitle');
+    if (!grid || !title) return;
+
+    var y = cal.y;
+    var m = cal.m;
+    title.textContent = y + '년 ' + m + '월';
+
+    var startWd = new Date(y, m - 1, 1).getDay();
+    var dim = daysInMonth(y, m);
+    var rows = Math.ceil((startWd + dim) / 7);
+    var cells = Math.ceil(rows) * 7;
+    var selKey = dateKey(state.cursor);
+    var todayKey = dateKey(todayMidnight());
+    var html = '';
+    var i;
+
+    for (i = 0; i < cells; i++) {
+      var n = i - startWd + 1;
+      var dt = new Date(y, m - 1, n);
+      var dk = dateKey(dt);
+      var wd = dt.getDay();
+      var outside = dt.getMonth() !== (m - 1);
+      var cls = 'calcell';
+      if (wd === 0) cls += ' sun';
+      if (wd === 6) cls += ' sat';
+      if (outside) cls += ' out';
+      if (dk === todayKey) cls += ' today';
+      if (dk === selKey) cls += ' sel';
+
+      var aria = dt.getFullYear() + '년 ' + (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일 ' + WD[wd] + '요일';
+      if (anyAtt(dk)) aria += ', 출근 기록 있음';
+
+      html += '<button type="button" class="' + cls + '" data-date="' + dk + '"' +
+                (dk === selKey ? ' aria-current="date"' : '') +
+                ' aria-label="' + esc(aria) + '">' +
+                '<span class="cdn">' + dt.getDate() + '</span>' +
+                '<span class="cdot' + (anyAtt(dk) ? ' show' : '') + '" aria-hidden="true"></span>' +
+              '</button>';
+    }
+
+    grid.innerHTML = html;
+  }
+
+  function pickCalDate(dk) {
+    var d = parseYmd(dk);
+    if (!d) return;
+    state.cursor = d;
+    state.confirmId = null;
+    state.stampId = null;
+    if (state.view !== 'day') {
+      state.view = 'day';
+      try { SS.setItem(VIEW_KEY, 'day'); } catch (e) { /* ignore */ }
+    }
+    closeCal();
+    renderAll({ centerDay: true });
+  }
+
+  function bindCal() {
+    var pick = document.getElementById('dayPick');
+    if (pick) {
+      pick.addEventListener('click', function () {
+        if (calIsOpen()) closeCal();
+        else openCal();
+      });
+    }
+
+    var todayBtnDay = document.getElementById('dayTodayBtn');
+    if (todayBtnDay) {
+      todayBtnDay.addEventListener('click', function () {
+        state.cursor = todayMidnight();
+        state.confirmId = null;
+        renderAll({ centerDay: true });
+      });
+    }
+
+    var modal = document.getElementById('calModal');
+    if (!modal) return;
+
+    document.getElementById('calPrev').addEventListener('click', function () { shiftCal(-1); });
+    document.getElementById('calNext').addEventListener('click', function () { shiftCal(1); });
+    document.getElementById('calToday').addEventListener('click', function () {
+      var t = todayMidnight();
+      cal.y = t.getFullYear();
+      cal.m = t.getMonth() + 1;
+      pickCalDate(dateKey(t));
+    });
+    document.getElementById('calClose').addEventListener('click', closeCal);
+
+    document.getElementById('calGrid').addEventListener('click', function (e) {
+      var b = e.target.closest('.calcell');
+      if (!b) return;
+      pickCalDate(b.getAttribute('data-date'));
+    });
+
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) closeCal();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (!calIsOpen()) return;
+      if (e.key === 'Escape') { e.preventDefault(); closeCal(); }
+    });
   }
 
   /* ---------- add / delete workers ---------- */
@@ -2855,12 +3499,14 @@
     }
 
     var per = rangeStats(s, e);
-    var head = ['이름', '출근일수', '출근날짜'];
+    var head = ['이름', '출근일수', '출근날짜', '비고'];
     var lines = [head.map(csvCell).join(',')];
 
     state.workers.forEach(function (w) {
       var days = per[w.id];
-      lines.push([w.name, String(days.length), days.join('; ')].map(csvCell).join(','));
+      var notes = days.filter(function (dk) { return !!attNote(dk, w.id); })
+        .map(function (dk) { return mdLabel(dk) + ' ' + attNote(dk, w.id); });
+      lines.push([w.name, String(days.length), days.join('; '), notes.join('; ')].map(csvCell).join(','));
     });
 
     downloadCsv('출근기록표_' + dateKey(s) + '_' + dateKey(e) + '.csv', lines);
@@ -2874,6 +3520,7 @@
     var head = ['이름'];
     for (i = 1; i <= 12; i++) head.push(i + '월');
     head.push('연간합계');
+    head.push('비고');
 
     var lines = [head.map(csvCell).join(',')];
 
@@ -2882,6 +3529,7 @@
       var months = matrix[w.id];
       for (j = 0; j < 12; j++) row.push(String(months[j]));
       row.push(String(yearTotalOf(months)));
+      row.push(noteList(w.id, y, 0).map(function (r) { return mdLabel(r.dk) + ' ' + r.note; }).join('; '));
       lines.push(row.map(csvCell).join(','));
     });
 
@@ -2897,6 +3545,7 @@
     var head = ['이름'];
     for (d = 1; d <= dim; d++) head.push(d + '일');
     head.push('합계');
+    head.push('비고');
 
     var lines = [head.map(csvCell).join(',')];
 
@@ -2909,6 +3558,7 @@
         row.push(on ? 'O' : '');
       }
       row.push(String(n));
+      row.push(noteList(w.id, y, m).map(function (r) { return Number(r.dk.slice(8, 10)) + '일 ' + r.note; }).join('; '));
       lines.push(row.map(csvCell).join(','));
     });
 
@@ -3437,15 +4087,63 @@
     yes.className = 'dlg-btn ' + (on ? 'danger' : 'primary');
     no.textContent = on ? '닫기' : '취소';
 
+    renderNoteArea(on, attNote(dk, wid));
     openModal();
+  }
+
+  function renderNoteArea(on, savedNote) {
+    var wrap = document.getElementById('noteWrap');
+    var input = document.getElementById('noteInput');
+    var display = document.getElementById('confirmNote');
+
+    if (on) {
+      if (wrap) wrap.hidden = true;
+      if (display) {
+        if (savedNote) {
+          display.innerHTML = '현장 · 작업 <b>' + esc(savedNote) + '</b>';
+          display.hidden = false;
+        } else {
+          display.textContent = '';
+          display.hidden = true;
+        }
+      }
+    } else {
+      if (display) { display.textContent = ''; display.hidden = true; }
+      if (wrap) wrap.hidden = false;
+      if (input) input.value = '';
+      renderNoteChips('');
+    }
+  }
+
+  function renderNoteChips(active) {
+    var box = document.getElementById('noteChips');
+    if (!box) return;
+
+    var list = recentNotes(6);
+    if (!list.length) {
+      box.innerHTML = '';
+      box.hidden = true;
+      return;
+    }
+
+    box.hidden = false;
+    box.innerHTML = list.map(function (n) {
+      return '<button type="button" class="nchip" data-note="' + esc(n) + '" aria-pressed="' +
+             (String(active) === n ? 'true' : 'false') + '" title="' + esc(n) + '">' + esc(n) + '</button>';
+    }).join('');
   }
 
   function confirmToggle() {
     var p = state.pendingToggle;
     var want = state.confirmMode === 'check';
+    var note = '';
+    if (want) {
+      var input = document.getElementById('noteInput');
+      note = input ? input.value : '';
+    }
     closeModal();
     if (!p) return;
-    setAtt(p.dk, p.wid, want);
+    setAtt(p.dk, p.wid, want, note);
     renderAll({});
   }
 
@@ -3480,6 +4178,28 @@
     document.getElementById('confirmYes').addEventListener('click', confirmToggle);
     document.getElementById('confirmNo').addEventListener('click', closeModal);
 
+    var chips = document.getElementById('noteChips');
+    if (chips) {
+      chips.addEventListener('click', function (e) {
+        var b = e.target.closest('.nchip');
+        if (!b) return;
+        var input = document.getElementById('noteInput');
+        if (!input) return;
+        var n = b.getAttribute('data-note') || '';
+        input.value = (input.value.trim() === n) ? '' : n;
+        renderNoteChips(input.value.trim());
+        try { input.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+      });
+    }
+
+    var noteInput = document.getElementById('noteInput');
+    if (noteInput) {
+      noteInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); confirmToggle(); }
+      });
+      noteInput.addEventListener('input', function () { renderNoteChips(noteInput.value.trim()); });
+    }
+
     scrim.addEventListener('click', function (e) {
       if (e.target === scrim) closeModal();
     });
@@ -3496,6 +4216,7 @@
   bind();
   bindLock();
   bindModal();
+  bindCal();
   loadPending();
   renderPin();
   renderPill();
