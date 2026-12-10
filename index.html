@@ -1973,6 +1973,149 @@
   }
 
   .wcard.on .wnote { color: var(--stamp-strong); }
+
+  .wcard.half .stamp {
+    border-style: dashed;
+    transform: rotate(-3deg);
+    letter-spacing: .05em;
+  }
+
+  /* ---------- 공수 (0.5공수 / 1공수) ---------- */
+
+  .wcount i,
+  .rcount i {
+    margin-left: 3px;
+    font-style: normal;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--ink-3);
+  }
+
+  .total .tot-x {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-3);
+  }
+
+  .daytotal {
+    display: block;
+    margin: -4px 2px -4px 0;
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  .daytotal b {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--stamp);
+  }
+
+  .matrix td.sumcol { text-align: center; }
+
+  .matrix td.sumcol .s-sub {
+    display: block;
+    margin-top: 1px;
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 500;
+    color: var(--ink-3);
+  }
+
+  .tick.half { font-size: 14.5px; }
+
+  .range-summary .rs-item.main .rs-v b {
+    font-size: 23px;
+    color: var(--stamp);
+  }
+
+  .range-summary .rs-item.main .rs-k { color: var(--stamp-strong); }
+
+  .dchip .g {
+    margin-left: 1px;
+    font-family: var(--sans);
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--stamp);
+  }
+
+  .gwrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 1px;
+  }
+
+  .g-label {
+    flex: none;
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: .01em;
+    color: var(--ink-2);
+  }
+
+  .gseg {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 3px;
+    background: var(--paper);
+    border: 1px solid var(--rule-2);
+    border-radius: 11px;
+  }
+
+  .gopt {
+    min-width: 0;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 6px;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 13.5px;
+    font-weight: 700;
+    transition: background .12s ease, color .12s ease;
+  }
+
+  .gopt span {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .gopt:active { background: var(--card-2); }
+
+  .gopt[aria-checked="true"] {
+    background: var(--stamp);
+    color: #FFF;
+  }
+
+  .gopt[aria-checked="true"] span { color: rgba(255, 255, 255, .85); }
+
+  @media (prefers-color-scheme: dark) {
+    .gopt[aria-checked="true"] { color: #0B1A10; }
+    .gopt[aria-checked="true"] span { color: rgba(11, 26, 16, .7); }
+  }
+
+  .dlg-link {
+    align-self: flex-start;
+    margin: -2px 0 0;
+    padding: 2px 0;
+    font-size: 11.5px;
+    font-weight: 650;
+    color: var(--stamp-strong);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .dlg-link:active { opacity: .65; }
 </style>
 </head>
 <body>
@@ -2081,6 +2224,7 @@
       <button type="button" class="todaybtn daytoday" id="dayTodayBtn">오늘</button>
     </div>
     <div class="strip" id="dayStrip" aria-label="날짜 선택"></div>
+    <p class="daytotal" id="dayTotal" hidden></p>
     <div class="cards" id="dayCards"></div>
   </section>
 
@@ -2128,6 +2272,11 @@
         <span class="rs-v"><b id="rangeDays">0</b>일간</span>
       </div>
       <span class="rs-sep" aria-hidden="true"></span>
+      <div class="rs-item main">
+        <span class="rs-k">총 공수</span>
+        <span class="rs-v"><b id="rangeGongsu">0</b>공수</span>
+      </div>
+      <span class="rs-sep" aria-hidden="true"></span>
       <div class="rs-item">
         <span class="rs-k">총 연인원</span>
         <span class="rs-v"><b id="rangeTotal">0</b>일</span>
@@ -2157,6 +2306,14 @@
     <p class="dlg-msg" id="confirmMsg"></p>
     <p class="dlg-sub" id="confirmSub"></p>
     <p class="dlg-note" id="confirmNote" hidden></p>
+    <button type="button" class="dlg-link" id="weightSwap" hidden>0.5공수로 바꾸기</button>
+    <div class="gwrap" id="gwrap" hidden>
+      <span class="g-label" id="gLabel">공수</span>
+      <div class="gseg" id="gseg" role="radiogroup" aria-labelledby="gLabel">
+        <button type="button" class="gopt" data-w="1" role="radio" aria-checked="true">1공수</button>
+        <button type="button" class="gopt" data-w="0.5" role="radio" aria-checked="false">0.5공수<span>반일</span></button>
+      </div>
+    </div>
     <div class="note-wrap" id="noteWrap" hidden>
       <label class="note-label" for="noteInput">현장 · 작업 내용 <span>(선택)</span></label>
       <input type="text" class="note-input" id="noteInput" placeholder="예: 소호동 아파트 · 목공" maxlength="60" autocomplete="off" enterkeyhint="done" aria-label="현장 · 작업 내용">
@@ -2310,32 +2467,73 @@
     return isFinite(n) ? n : (fallback || 0);
   }
 
-  /* ---------- attendance value: '1' or {"v":1,"note":"..."} ---------- */
+  /* ---------- attendance value ----------
+     '1'                          → 1공수, 메모 없음 (예전 기록과 같은 모양)
+     {"v":1,"note":"..."}        → 1공수 + 현장·작업 메모
+     {"v":0.5,"note":"..."}      → 0.5공수(반일) + 메모
+     메모가 없는 0.5공수는 {"v":0.5} 로 저장합니다.
+     v(또는 gongsu/weight)가 없는 예전 값은 모두 1공수로 읽습니다.
+  ---------------------------------------------------------------- */
 
   var NOTE_MAX = 60;
+  var HALF = 0.5;
 
   function normalizeNote(s) {
     return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, NOTE_MAX);
   }
 
+  function normalizeWeight(v) {
+    var n = Number(v);
+    return n === HALF ? HALF : 1;
+  }
+
+  function weightText(w) {
+    return normalizeWeight(w) === HALF ? '0.5공수' : '1공수';
+  }
+
   function parseAttValue(raw) {
     var s = String(raw == null ? '' : raw).trim();
+    var w = 1;
+    var note = '';
+
     if (s.charAt(0) === '{') {
       try {
         var o = JSON.parse(s);
-        if (o && typeof o === 'object') return { note: normalizeNote(o.note) };
+        if (o && typeof o === 'object') {
+          var v = (o.v != null) ? o.v : ((o.gongsu != null) ? o.gongsu : o.weight);
+          if (v != null) w = normalizeWeight(v);
+          note = normalizeNote(o.note != null ? o.note : o.memo);
+        }
       } catch (e) { /* fall through: treat as plain record */ }
+    } else if (s === '0.5') {
+      w = HALF;
     }
-    return { note: '' };
+
+    // '1', 'true', '' 등 모양이 다른 예전 값은 모두 1공수로 봅니다.
+    return { w: w, note: note };
   }
 
-  function attValue(note) {
+  function attValue(w, note) {
+    var g = normalizeWeight(w);
     var n = normalizeNote(note);
-    return n ? JSON.stringify({ v: 1, note: n }) : '1';
+    if (g === 1) return n ? JSON.stringify({ v: 1, note: n }) : '1';
+    return JSON.stringify(n ? { v: HALF, note: n } : { v: HALF });
   }
 
   function mdLabel(dk) {
     return Number(dk.slice(5, 7)) + '/' + Number(dk.slice(8, 10));
+  }
+
+  /* ---------- 공수 계산 ---------- */
+
+  function r1(n) {
+    return Math.round(Number(n || 0) * 10) / 10;
+  }
+
+  // 1.5 → '1.5', 3 → '3', 1.5000000002 → '1.5'
+  function fmtG(n) {
+    var v = r1(n);
+    return (v % 1 === 0) ? String(v) : v.toFixed(1);
   }
 
   /* ---------- state ---------- */
@@ -2344,6 +2542,7 @@
     workers: [],
     att: new Set(),
     notes: {},
+    weights: {},
     cursor: todayMidnight(),
     view: 'day',
     addOpen: false,
@@ -2352,6 +2551,7 @@
     stampId: null,
     noteTimer: 0,
     pendingToggle: null,
+    pendingWeight: 1,
     confirmMode: 'check',
     rangeStart: null,
     rangeEnd: null
@@ -2408,6 +2608,7 @@
     var workers = [];
     var att = new Set();
     var notes = {};
+    var weights = {};
     var keys = [];
     var i;
 
@@ -2431,8 +2632,9 @@
         var body = k.slice(4);
         if (/^\d{4}-\d{2}-\d{2}:.+$/.test(body)) {
           att.add(body);
-          var note = parseAttValue(LS.getItem(k)).note;
-          if (note) notes[body] = note;
+          var rec = parseAttValue(LS.getItem(k));
+          if (rec.note) notes[body] = rec.note;
+          if (rec.w === HALF) weights[body] = HALF;
         }
       }
     });
@@ -2444,11 +2646,40 @@
     state.workers = workers;
     state.att = att;
     state.notes = notes;
+    state.weights = weights;
   }
 
   function hasAtt(dk, wid) { return state.att.has(dk + ':' + wid); }
 
   function attNote(dk, wid) { return state.notes[dk + ':' + wid] || ''; }
+
+  function bodyWeight(body) { return state.weights[body] === HALF ? HALF : 1; }
+
+  function attWeight(dk, wid) { return bodyWeight(dk + ':' + wid); }
+
+  // 하루치: 출근 인원과 그날의 총 공수
+  function dayStats(dk) {
+    var n = 0;
+    var g = 0;
+    state.att.forEach(function (k) {
+      if (k.slice(0, 10) !== dk) return;
+      n++;
+      g += bodyWeight(k);
+    });
+    return { n: n, g: r1(g) };
+  }
+
+  // 한 사람의 한 달치: 출근일수와 총 공수
+  function sumFor(wid, ym) {
+    var days = 0;
+    var g = 0;
+    state.att.forEach(function (k) {
+      if (k.slice(0, 7) !== ym || k.slice(11) !== wid) return;
+      days++;
+      g += bodyWeight(k);
+    });
+    return { days: days, g: r1(g) };
+  }
 
   function noteList(wid, y, m) {
     var out = [];
@@ -2485,11 +2716,37 @@
     return out;
   }
 
-  function countFor(wid, ym) {
-    var n = 0;
-    state.att.forEach(function (k) {
-      if (k.slice(0, 7) === ym && k.slice(11) === wid) n++;
+  // 한 해치: 사람별·달별 총 공수(w)와 출근일수(d)
+  function yearMatrix(y) {
+    var w = {};
+    var d = {};
+    var ys = String(y) + '-';
+
+    state.workers.forEach(function (wk) {
+      w[wk.id] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+      d[wk.id] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     });
+
+    state.att.forEach(function (k) {
+      if (k.slice(0, 5) !== ys) return;
+      var m = Number(k.slice(5, 7));
+      var wid = k.slice(11);
+      if (!w[wid] || !(m >= 1 && m <= 12)) return;
+      w[wid][m - 1] += bodyWeight(k);
+      d[wid][m - 1] += 1;
+    });
+
+    Object.keys(w).forEach(function (id) {
+      w[id] = w[id].map(function (n) { return r1(n); });
+    });
+
+    return { w: w, d: d };
+  }
+
+  function rowTotal(row) {
+    var n = 0;
+    var i;
+    for (i = 0; i < row.length; i++) n += row[i];
     return n;
   }
 
@@ -2501,51 +2758,42 @@
     return found;
   }
 
-  function yearMatrix(y) {
-    var map = {};
-    var ys = String(y) + '-';
-
-    state.workers.forEach(function (w) {
-      map[w.id] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-    });
-
-    state.att.forEach(function (k) {
-      if (k.slice(0, 5) !== ys) return;
-      var m = Number(k.slice(5, 7));
-      var wid = k.slice(11);
-      if (!map[wid] || !(m >= 1 && m <= 12)) return;
-      map[wid][m - 1] += 1;
-    });
-
-    return map;
+  function setWeight(dk, wid, w) {
+    var body = dk + ':' + wid;
+    if (!state.att.has(body)) return;
+    var g = normalizeWeight(w);
+    var note = state.notes[body] || '';
+    storeSet('att:' + body, attValue(g, note));
+    if (g === HALF) state.weights[body] = HALF;
+    else delete state.weights[body];
   }
 
-  function yearTotalOf(row) {
-    var n = 0;
-    var i;
-    for (i = 0; i < 12; i++) n += row[i];
-    return n;
-  }
-
-  function setAtt(dk, wid, want, note) {
+  function setAtt(dk, wid, want, note, w) {
     var body = dk + ':' + wid;
     var key = 'att:' + body;
     var has = state.att.has(body);
+    var g = normalizeWeight(w);
 
-    if (want === has) return;
+    if (want === has) {
+      if (has && g !== bodyWeight(body)) setWeight(dk, wid, g);
+      return;
+    }
 
     if (want) {
-      var val = attValue(note);
-      var clean = parseAttValue(val).note;
+      var val = attValue(g, note);
+      var rec = parseAttValue(val);
       storeSet(key, val);
       state.att.add(body);
-      if (clean) state.notes[body] = clean;
+      if (rec.note) state.notes[body] = rec.note;
       else delete state.notes[body];
+      if (g === HALF) state.weights[body] = HALF;
+      else delete state.weights[body];
       if (dk === dateKey(state.cursor)) state.stampId = wid;
     } else {
       storeDel(key);
       state.att.delete(body);
       delete state.notes[body];
+      delete state.weights[body];
     }
   }
 
@@ -2574,12 +2822,25 @@
     var isYear = state.view === 'year';
     var ym = monthKey(state.cursor);
     var matrix = isYear ? yearMatrix(state.cursor.getFullYear()) : null;
-    var total = 0;
+    var totalG = 0;
+    var totalD = 0;
     var rows = [];
 
     state.workers.forEach(function (w) {
-      var c = isYear ? yearTotalOf(matrix[w.id]) : countFor(w.id, ym);
-      total += c;
+      var days, g;
+      if (isYear) {
+        days = rowTotal(matrix.d[w.id]);
+        g = r1(rowTotal(matrix.w[w.id]));
+      } else {
+        var s = sumFor(w.id, ym);
+        days = s.days;
+        g = s.g;
+      }
+      totalG += g;
+      totalD += days;
+
+      var count = '<span class="wcount"><b>' + fmtG(g) + '</b>공수' +
+                    (days !== g ? '<i>' + days + '일</i>' : '') + '</span>';
 
       if (state.confirmId === w.id) {
         rows.push(
@@ -2600,7 +2861,7 @@
             '<span class="widx">' + String(rows.length + 1).padStart(2, '0') + '</span>' +
             '<span class="dot" style="background:' + safeColor(w.color) + '"></span>' +
             '<span class="wname">' + esc(w.name) + '</span>' +
-            '<span class="wcount"><b>' + c + '</b>일</span>' +
+            count +
             '<button type="button" class="del" data-act="ask-del" aria-label="' + esc(w.name) + ' 삭제">×</button>' +
           '</li>'
         );
@@ -2612,7 +2873,8 @@
       : '<li class="empty-row">아직 등록된 사람이 없어요.<br>아래에서 사람을 추가해 주세요.</li>';
 
     $('#boardTitle').textContent = isYear ? '연간 요약' : '이번 달 요약';
-    $('#totalDays').innerHTML = '총 연인원 <b>' + total + '</b>일';
+    $('#totalDays').innerHTML = '총 공수 <b>' + fmtG(totalG) + '</b>공수' +
+      (totalD !== totalG ? '<span class="tot-x"> · ' + totalD + '일</span>' : '');
   }
 
   function renderTabs() {
@@ -2702,19 +2964,37 @@
 
     box.innerHTML = state.workers.map(function (w) {
       var on = hasAtt(dk, w.id);
+      var wt = on ? attWeight(dk, w.id) : 1;
       var note = on ? attNote(dk, w.id) : '';
       var drop = (on && state.stampId === w.id) ? ' drop' : '';
-      return '<button type="button" class="wcard' + (on ? ' on' : '') + '" data-wid="' + esc(w.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" style="--c:' + safeColor(w.color) + '">' +
+      var sub = on
+        ? (wt === HALF ? '0.5공수 · 반일 출근으로 기록됨' : '1공수 · 출근으로 기록됨')
+        : '눌러서 출근 체크';
+      var stampText = on ? (wt === HALF ? '반일' : '출근') : '미출근';
+      return '<button type="button" class="wcard' + (on ? ' on' : '') + (on && wt === HALF ? ' half' : '') + '" data-wid="' + esc(w.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" style="--c:' + safeColor(w.color) + '">' +
                '<span class="wmeta">' +
                  '<span class="wname">' + esc(w.name) + '</span>' +
-                 '<span class="wsub">' + (on ? '출근으로 기록됨' : '눌러서 출근 체크') + '</span>' +
+                 '<span class="wsub">' + sub + '</span>' +
                  (note ? '<span class="wnote">' + esc(note) + '</span>' : '') +
                '</span>' +
-               '<span class="stamp ' + (on ? 'on' + drop : 'off') + '">' + (on ? '출근' : '미출근') + '</span>' +
+               '<span class="stamp ' + (on ? 'on' + drop : 'off') + '">' + stampText + '</span>' +
              '</button>';
     }).join('');
 
     state.stampId = null;
+  }
+
+  function renderDayTotal() {
+    var el = $('#dayTotal');
+    if (!el) return;
+    var st = dayStats(dateKey(state.cursor));
+    if (!st.n) {
+      el.hidden = true;
+      el.innerHTML = '';
+      return;
+    }
+    el.hidden = false;
+    el.innerHTML = '이 날 총 <b>' + fmtG(st.g) + '</b>공수 · 출근 <b>' + st.n + '</b>명';
   }
 
   function renderMonthTable() {
@@ -2740,7 +3020,7 @@
     var d;
     var head = '<thead><tr>' +
       '<th class="namecol" scope="col">이름</th>' +
-      '<th class="sumcol" scope="col">합계</th>';
+      '<th class="sumcol" scope="col">공수</th>';
 
     for (d = 1; d <= dim; d++) {
       var wd = new Date(y, m - 1, d).getDay();
@@ -2758,28 +3038,37 @@
       var color = safeColor(w.color);
       var cells = '';
       var n = 0;
+      var g = 0;
       for (d = 1; d <= dim; d++) {
         var dt = new Date(y, m - 1, d);
         var dk = dateKey(dt);
         var wd = dt.getDay();
         var on = hasAtt(dk, w.id);
-        if (on) n++;
+        var wt = on ? attWeight(dk, w.id) : 1;
+        if (on) { n++; g += wt; }
         var cellNote = on ? attNote(dk, w.id) : '';
         var cls = 'cell';
         if (wd === 6) cls += ' sat';
         if (wd === 0) cls += ' sun';
         if (on) cls += ' on';
         if (on && cellNote) cls += ' has-note';
+        if (on && wt === HALF) cls += ' half';
+        var mark = on
+          ? (wt === HALF ? '<span class="tick half">½</span>' : '<span class="tick">✓</span>')
+          : '';
+        var st = '미출근';
+        if (on) st = (wt === HALF ? '0.5공수(반일)' : '1공수');
         cells += '<td class="' + cls + '" data-wid="' + esc(w.id) + '" data-date="' + dk + '" ' +
                  'role="button" tabindex="0" aria-pressed="' + (on ? 'true' : 'false') + '" ' +
-                 'title="' + esc(w.name + ' · ' + m + '월 ' + d + '일 ' + (on ? '출근' : '미출근') + (cellNote ? ' · ' + cellNote : '')) + '" ' +
-                 'aria-label="' + esc(w.name) + ' ' + m + '월 ' + d + '일 ' + (on ? '출근' : '미출근') + (cellNote ? ', 현장 ' + cellNote : '') + '">' +
-                 (on ? '<span class="tick">✓</span>' : '') +
+                 'title="' + esc(w.name + ' · ' + m + '월 ' + d + '일 ' + st + (cellNote ? ' · ' + cellNote : '')) + '" ' +
+                 'aria-label="' + esc(w.name) + ' ' + m + '월 ' + d + '일 ' + st + (cellNote ? ', 현장 ' + cellNote : '') + '">' +
+                 mark +
                  '</td>';
       }
       body += '<tr>' +
         '<td class="namecol"><span class="dot" style="background:' + color + '"></span>' + esc(w.name) + '</td>' +
-        '<td class="sumcol"><b>' + n + '</b></td>' +
+        '<td class="sumcol"><b>' + fmtG(g) + '</b>' +
+          (n !== g ? '<span class="s-sub">' + n + '일</span>' : '') + '</td>' +
         cells +
       '</tr>';
     });
@@ -2790,8 +3079,8 @@
 
   function heatClass(n) {
     if (!(n > 0)) return '';
-    if (n === 1) return ' lvl1';
-    if (n === 2) return ' lvl2';
+    if (n <= 1) return ' lvl1';
+    if (n <= 2) return ' lvl2';
     if (n <= 4) return ' lvl3';
     return ' lvl4';
   }
@@ -2816,43 +3105,56 @@
 
     var y = state.cursor.getFullYear();
     var matrix = yearMatrix(y);
-    var monthTotals = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-    var grand = 0;
+    var monthG = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    var monthD = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    var grandG = 0;
+    var grandD = 0;
     var i, j;
 
     state.workers.forEach(function (w) {
-      var row = matrix[w.id];
-      for (j = 0; j < 12; j++) monthTotals[j] += row[j];
+      var row = matrix.w[w.id];
+      for (j = 0; j < 12; j++) monthG[j] += row[j];
     });
-    for (i = 0; i < 12; i++) grand += monthTotals[i];
+    state.workers.forEach(function (w) {
+      var row = matrix.d[w.id];
+      for (j = 0; j < 12; j++) monthD[j] += row[j];
+    });
+    for (i = 0; i < 12; i++) { grandG += monthG[i]; grandD += monthD[i]; }
+    grandG = r1(grandG);
+    for (i = 0; i < 12; i++) monthG[i] = r1(monthG[i]);
 
     var head = '<thead><tr>' +
       '<th class="namecol" scope="col">이름</th>' +
-      '<th class="sumcol" scope="col">합계</th>';
+      '<th class="sumcol" scope="col">공수</th>';
 
     for (i = 1; i <= 12; i++) {
+      var mg = monthG[i - 1];
       head += '<th class="moncol" scope="col" data-month="' + i + '" tabindex="0" role="button" title="' + i + '월 월간 표 열기">' +
                 '<span class="mn">' + i + '월</span>' +
-                '<span class="mt">' + (monthTotals[i - 1] > 0 ? monthTotals[i - 1] + '일' : '') + '</span>' +
+                '<span class="mt">' + (mg > 0 ? fmtG(mg) + '공수' : '') + '</span>' +
               '</th>';
     }
     head += '</tr></thead>';
 
     var body = '<tbody>';
     state.workers.forEach(function (w) {
-      var row = matrix[w.id];
+      var row = matrix.w[w.id];
+      var rowD = matrix.d[w.id];
       var cells = '';
       for (j = 0; j < 12; j++) {
         var c = row[j];
         cells += '<td class="mcell' + heatClass(c) + '" data-month="' + (j + 1) + '" data-wid="' + esc(w.id) + '" ' +
                  'role="button" tabindex="0" aria-pressed="' + (c > 0 ? 'true' : 'false') + '" ' +
-                 'aria-label="' + esc(w.name) + ' ' + (j + 1) + '월 ' + c + '일 출근 · 월간 표 열기">' +
-                 (c > 0 ? c : '') +
+                 'aria-label="' + esc(w.name) + ' ' + (j + 1) + '월 ' + fmtG(c) + '공수 · ' + rowD[j] + '일 출근 · 월간 표 열기">' +
+                 (c > 0 ? fmtG(c) : '') +
                  '</td>';
       }
+      var tg = r1(rowTotal(row));
+      var td2 = rowTotal(rowD);
       body += '<tr>' +
         '<td class="namecol"><span class="dot" style="background:' + safeColor(w.color) + '"></span>' + esc(w.name) + '</td>' +
-        '<td class="sumcol"><b>' + yearTotalOf(row) + '</b></td>' +
+        '<td class="sumcol"><b>' + fmtG(tg) + '</b>' +
+          (td2 !== tg ? '<span class="s-sub">' + td2 + '일</span>' : '') + '</td>' +
         cells +
       '</tr>';
     });
@@ -2860,9 +3162,10 @@
 
     var foot = '<tfoot><tr>' +
       '<td class="namecol">월 합계</td>' +
-      '<td class="sumcol"><b>' + grand + '</b></td>';
+      '<td class="sumcol"><b>' + fmtG(grandG) + '</b>' +
+        (grandD !== grandG ? '<span class="s-sub">' + grandD + '일</span>' : '') + '</td>';
     for (i = 0; i < 12; i++) {
-      foot += '<td class="mtot">' + (monthTotals[i] > 0 ? monthTotals[i] : '') + '</td>';
+      foot += '<td class="mtot">' + (monthG[i] > 0 ? fmtG(monthG[i]) : '') + '</td>';
     }
     foot += '</tr></tfoot>';
 
@@ -2947,27 +3250,37 @@
     var days = dayDiff(s, e) + 1;
     var per = rangeStats(s, e);
     var total = 0;
+    var totalG = 0;
     var rows = [];
 
     state.workers.forEach(function (w) {
       var dates = per[w.id];
       total += dates.length;
 
+      var g = 0;
+      dates.forEach(function (dk) { g += attWeight(dk, w.id); });
+      g = r1(g);
+      totalG += g;
+
       var chips = dates.length
         ? dates.map(function (dk) {
             var dt = parseYmd(dk);
             if (!dt) return '';
             var wd = dt.getDay();
+            var wt = attWeight(dk, w.id);
             var cls = 'dchip';
             if (wd === 6) cls += ' sat';
             if (wd === 0) cls += ' sun';
             var note = attNote(dk, w.id);
             if (note) cls += ' has-note';
+            if (wt === HALF) cls += ' half';
+            var label = (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일 ' + weightText(wt);
             return '<button type="button" class="' + cls + '" data-date="' + dk + '" ' +
-                     'title="' + esc((dt.getMonth() + 1) + '월 ' + dt.getDate() + '일' + (note ? ' · ' + note : '')) + '" ' +
-                     'aria-label="' + esc(w.name) + ' ' + (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일로 이동' + (note ? ', 현장 ' + note : '') + '">' +
+                     'title="' + esc(label + (note ? ' · ' + note : '')) + '" ' +
+                     'aria-label="' + esc(w.name) + ' ' + label + '로 이동' + (note ? ', 현장 ' + note : '') + '">' +
                      '<span>' + (dt.getMonth() + 1) + '/' + dt.getDate() + '</span>' +
                      '<span class="dw">(' + WD[wd] + ')</span>' +
+                     (wt === HALF ? '<span class="g">½</span>' : '') +
                    '</button>';
           }).join('')
         : '<span class="rnone">이 기간에는 출근 기록이 없어요.</span>';
@@ -2977,7 +3290,8 @@
           '<div class="rtop">' +
             '<span class="dot" style="background:' + safeColor(w.color) + '"></span>' +
             '<span class="rname">' + esc(w.name) + '</span>' +
-            '<span class="rcount"><b>' + dates.length + '</b>일</span>' +
+            '<span class="rcount"><b>' + fmtG(g) + '</b>공수' +
+              (dates.length !== g ? '<i>' + dates.length + '일</i>' : '') + '</span>' +
           '</div>' +
           '<div class="rdates">' + chips + '</div>' +
         '</li>'
@@ -2988,6 +3302,7 @@
     empty.hidden = !!rows.length;
     hint.hidden = !rows.length;
     $('#rangeDays').textContent = String(days);
+    $('#rangeGongsu').textContent = fmtG(totalG);
     $('#rangeTotal').textContent = String(total);
   }
 
@@ -2998,6 +3313,7 @@
     renderTabs();
     renderDayBar();
     renderDayCards();
+    renderDayTotal();
     renderStrip(!!opts.centerDay);
     renderMonthTable();
     renderYearTable();
@@ -3499,14 +3815,19 @@
     }
 
     var per = rangeStats(s, e);
-    var head = ['이름', '출근일수', '출근날짜', '비고'];
+    var head = ['이름', '출근일수', '총공수', '출근날짜', '비고'];
     var lines = [head.map(csvCell).join(',')];
 
     state.workers.forEach(function (w) {
       var days = per[w.id];
+      var g = 0;
+      days.forEach(function (dk) { g += attWeight(dk, w.id); });
+      var marked = days.map(function (dk) {
+        return mdLabel(dk) + '(' + fmtG(attWeight(dk, w.id)) + ')';
+      });
       var notes = days.filter(function (dk) { return !!attNote(dk, w.id); })
         .map(function (dk) { return mdLabel(dk) + ' ' + attNote(dk, w.id); });
-      lines.push([w.name, String(days.length), days.join('; '), notes.join('; ')].map(csvCell).join(','));
+      lines.push([w.name, String(days.length), fmtG(g), marked.join('; '), notes.join('; ')].map(csvCell).join(','));
     });
 
     downloadCsv('출근기록표_' + dateKey(s) + '_' + dateKey(e) + '.csv', lines);
@@ -3518,17 +3839,20 @@
     var i, j;
 
     var head = ['이름'];
-    for (i = 1; i <= 12; i++) head.push(i + '월');
-    head.push('연간합계');
+    for (i = 1; i <= 12; i++) head.push(i + '월(공수)');
+    head.push('연간출근일수');
+    head.push('연간공수');
     head.push('비고');
 
     var lines = [head.map(csvCell).join(',')];
 
     state.workers.forEach(function (w) {
       var row = [w.name];
-      var months = matrix[w.id];
-      for (j = 0; j < 12; j++) row.push(String(months[j]));
-      row.push(String(yearTotalOf(months)));
+      var months = matrix.w[w.id];
+      var days = matrix.d[w.id];
+      for (j = 0; j < 12; j++) row.push(months[j] > 0 ? fmtG(months[j]) : '');
+      row.push(String(rowTotal(days)));
+      row.push(fmtG(rowTotal(months)));
       row.push(noteList(w.id, y, 0).map(function (r) { return mdLabel(r.dk) + ' ' + r.note; }).join('; '));
       lines.push(row.map(csvCell).join(','));
     });
@@ -3544,7 +3868,8 @@
 
     var head = ['이름'];
     for (d = 1; d <= dim; d++) head.push(d + '일');
-    head.push('합계');
+    head.push('출근일수');
+    head.push('총공수');
     head.push('비고');
 
     var lines = [head.map(csvCell).join(',')];
@@ -3552,12 +3877,15 @@
     state.workers.forEach(function (w) {
       var row = [w.name];
       var n = 0;
+      var g = 0;
       for (d = 1; d <= dim; d++) {
         var on = hasAtt(y + '-' + pad2(m) + '-' + pad2(d), w.id);
-        if (on) n++;
-        row.push(on ? 'O' : '');
+        var wt = on ? attWeight(y + '-' + pad2(m) + '-' + pad2(d), w.id) : 0;
+        if (on) { n++; g += wt; }
+        row.push(on ? fmtG(wt) : '');
       }
       row.push(String(n));
+      row.push(fmtG(g));
       row.push(noteList(w.id, y, m).map(function (r) { return Number(r.dk.slice(8, 10)) + '일 ' + r.note; }).join('; '));
       lines.push(row.map(csvCell).join(','));
     });
@@ -4068,10 +4396,13 @@
     if (!w || !d) return;
 
     var on = hasAtt(dk, wid);
+    var cur = on ? attWeight(dk, wid) : 1;
     var date = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
 
     state.pendingToggle = { dk: dk, wid: wid };
     state.confirmMode = on ? 'uncheck' : 'check';
+    // 아무것도 고르지 않고 확인만 누르면 1공수로 기록됩니다.
+    state.pendingWeight = 1;
 
     document.getElementById('confirmKicker').textContent = on ? '출근 취소 확인' : '출근 체크 확인';
     document.getElementById('confirmMsg').textContent = on
@@ -4087,28 +4418,47 @@
     yes.className = 'dlg-btn ' + (on ? 'danger' : 'primary');
     no.textContent = on ? '닫기' : '취소';
 
-    renderNoteArea(on, attNote(dk, wid));
+    renderGseg(state.pendingWeight);
+    renderNoteArea(on, attNote(dk, wid), cur);
     openModal();
   }
 
-  function renderNoteArea(on, savedNote) {
+  function renderGseg(w) {
+    var box = document.getElementById('gseg');
+    if (!box) return;
+    var want = normalizeWeight(w);
+    var opts = box.querySelectorAll('.gopt');
+    var i;
+    for (i = 0; i < opts.length; i++) {
+      var v = Number(opts[i].getAttribute('data-w'));
+      opts[i].setAttribute('aria-checked', v === want ? 'true' : 'false');
+    }
+  }
+
+  function renderNoteArea(on, savedNote, w) {
     var wrap = document.getElementById('noteWrap');
     var input = document.getElementById('noteInput');
     var display = document.getElementById('confirmNote');
+    var swap = document.getElementById('weightSwap');
+    var gwrap = document.getElementById('gwrap');
 
     if (on) {
       if (wrap) wrap.hidden = true;
+      if (gwrap) gwrap.hidden = true;
+      var html = '공수 <b>' + (normalizeWeight(w) === HALF ? '0.5 (반일)' : '1') + '</b>';
+      if (savedNote) html += '<br>현장 · 작업 <b>' + esc(savedNote) + '</b>';
       if (display) {
-        if (savedNote) {
-          display.innerHTML = '현장 · 작업 <b>' + esc(savedNote) + '</b>';
-          display.hidden = false;
-        } else {
-          display.textContent = '';
-          display.hidden = true;
-        }
+        display.innerHTML = html;
+        display.hidden = false;
+      }
+      if (swap) {
+        swap.hidden = false;
+        swap.textContent = (normalizeWeight(w) === HALF ? '1공수' : '0.5공수(반일)') + '로 바꾸기';
       }
     } else {
       if (display) { display.textContent = ''; display.hidden = true; }
+      if (swap) swap.hidden = true;
+      if (gwrap) gwrap.hidden = false;
       if (wrap) wrap.hidden = false;
       if (input) input.value = '';
       renderNoteChips('');
@@ -4137,13 +4487,15 @@
     var p = state.pendingToggle;
     var want = state.confirmMode === 'check';
     var note = '';
+    var w = normalizeWeight(state.pendingWeight);
     if (want) {
       var input = document.getElementById('noteInput');
       note = input ? input.value : '';
     }
     closeModal();
     if (!p) return;
-    setAtt(p.dk, p.wid, want, note);
+    setAtt(p.dk, p.wid, want, note, w);
+    state.pendingWeight = 1;
     renderAll({});
   }
 
@@ -4177,6 +4529,28 @@
 
     document.getElementById('confirmYes').addEventListener('click', confirmToggle);
     document.getElementById('confirmNo').addEventListener('click', closeModal);
+
+    var seg = document.getElementById('gseg');
+    if (seg) {
+      seg.addEventListener('click', function (e) {
+        var b = e.target.closest('.gopt');
+        if (!b) return;
+        state.pendingWeight = normalizeWeight(b.getAttribute('data-w'));
+        renderGseg(state.pendingWeight);
+      });
+    }
+
+    var swap = document.getElementById('weightSwap');
+    if (swap) {
+      swap.addEventListener('click', function () {
+        var p = state.pendingToggle;
+        if (!p || state.confirmMode !== 'uncheck') return;
+        var next = attWeight(p.dk, p.wid) === HALF ? 1 : HALF;
+        setWeight(p.dk, p.wid, next);
+        renderAll({});
+        askToggle(p.dk, p.wid);
+      });
+    }
 
     var chips = document.getElementById('noteChips');
     if (chips) {
