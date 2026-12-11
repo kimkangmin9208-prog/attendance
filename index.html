@@ -1549,6 +1549,30 @@
     color: var(--ink-3);
   }
 
+  /* 맨 아래, 눈에 잘 띄지 않는 '수정 기록' 입구 */
+  .auditline {
+    margin: -2px 0 0;
+    text-align: center;
+  }
+
+  .auditlink {
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .1em;
+    line-height: 1;
+    color: var(--ink-3);
+    opacity: .6;
+    transition: opacity .12s ease;
+  }
+
+  .auditlink:active,
+  .auditlink:focus-visible { opacity: 1; }
+
   @media (min-width: 700px) {
     .sheet {
       max-width: 880px;
@@ -2116,6 +2140,185 @@
   }
 
   .dlg-link:active { opacity: .65; }
+
+  /* ---------- 수정 기록 (audit log) ---------- */
+
+  .audit-dialog {
+    max-width: 430px;
+    max-height: min(84vh, 640px);
+    padding: 18px 18px 14px;
+  }
+
+  .audit-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .audit-title {
+    margin: 3px 0 0;
+    font-size: 17px;
+    font-weight: 750;
+    letter-spacing: -.012em;
+    color: var(--ink);
+  }
+
+  .audit-x {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    margin: -4px -6px 0 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--ink-3);
+    font-size: 13px;
+    line-height: 1;
+  }
+
+  .audit-x:active { background: var(--card-2); }
+
+  .audit-sub {
+    margin: 4px 0 0;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--ink-3);
+  }
+
+  .audit-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 10px 0 0;
+    padding: 0 2px 0 0;
+    list-style: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .audit-day {
+    position: sticky;
+    top: 0;
+    margin: 0;
+    padding: 6px 0 5px;
+    background: var(--card);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    color: var(--ink-3);
+  }
+
+  .audit-item {
+    padding: 6px 0 8px 9px;
+    border-left: 2px solid var(--rule-2);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .audit-item:last-child { border-bottom: 0; }
+  .audit-item[data-k="check"] { border-left-color: var(--stamp); }
+  .audit-item[data-k="uncheck"] { border-left-color: var(--danger); }
+  .audit-item[data-k="weight"] { border-left-color: #B45309; }
+  .audit-item[data-k="add"],
+  .audit-item[data-k="del"] { border-left-color: var(--rule-2); }
+
+  .audit-time {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-3);
+  }
+
+  .audit-dev {
+    margin-left: 6px;
+    font-size: 9.5px;
+    letter-spacing: .04em;
+    color: var(--ink-3);
+    opacity: .85;
+  }
+
+  .audit-main {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--ink-2);
+    word-break: keep-all;
+  }
+
+  .audit-main b { color: var(--ink); font-weight: 700; }
+  .audit-what { color: var(--ink); font-weight: 650; }
+
+  .audit-note {
+    margin: 2px 0 0;
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--ink-3);
+    word-break: keep-all;
+  }
+
+  .audit-dialog .dlg-actions {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .audit-empty {
+    margin: 16px 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+
+  .audit-old {
+    flex: none;
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .audit-old-h {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    color: var(--ink-3);
+  }
+
+  .audit-old-sub {
+    margin: 2px 0 0;
+    font-size: 10.5px;
+    line-height: 1.4;
+    color: var(--ink-3);
+  }
+
+  .audit-old-list {
+    display: grid;
+    gap: 3px;
+    margin: 6px 0 0;
+    padding: 0;
+    max-height: 92px;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  .audit-old-list li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }
+
+  .audit-old-list li span {
+    flex: none;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-3);
+  }
 </style>
 </head>
 <body>
@@ -2296,6 +2499,9 @@
       <span id="csvLabel">이번 달 기록 CSV 저장</span>
     </button>
     <p class="note" id="csvNote" role="status" aria-live="polite"></p>
+    <p class="auditline">
+      <button type="button" class="auditlink" id="auditBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="auditModal" title="수정 기록 보기">수정 기록</button>
+    </p>
   </footer>
 
 </div>
@@ -2343,6 +2549,29 @@
   </div>
 </div>
 
+<div class="scrim" id="auditModal" hidden>
+  <div class="dialog audit-dialog" role="dialog" aria-modal="true" aria-labelledby="auditTitle" aria-describedby="auditSub">
+    <div class="audit-head">
+      <div>
+        <p class="dlg-kicker">Audit Log</p>
+        <h2 class="audit-title" id="auditTitle">수정 기록</h2>
+      </div>
+      <button type="button" class="audit-x" id="auditClose" aria-label="닫기">✕</button>
+    </div>
+    <p class="audit-sub" id="auditSub">최근 150건까지 남아요</p>
+    <ol class="audit-list" id="auditList"></ol>
+    <p class="audit-empty" id="auditEmpty" hidden>아직 수정 기록이 없어요.</p>
+    <section class="audit-old" id="auditOld" hidden>
+      <p class="audit-old-h">서버 반영 시각</p>
+      <p class="audit-old-sub">이 업데이트 전에 바뀐 기록은 마지막으로 저장된 시각만 보여요.</p>
+      <ul class="audit-old-list" id="auditOldList"></ul>
+    </section>
+    <div class="dlg-actions">
+      <button type="button" class="dlg-btn" id="auditDone">닫기</button>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script>
 (function () {
@@ -2386,6 +2615,97 @@
   var RANGE_START_KEY = 'attendance:rangeStart';
   var RANGE_END_KEY = 'attendance:rangeEnd';
   var PENDING_KEY = 'attendance:pending';
+  var AUDIT_KEY = 'meta:audit';
+  var AUDIT_MAX = 150;
+
+  /* ---------- 수정 기록 (audit log) ----------
+     attendance_kv 의 meta:audit 키 하나에 최근 150건을 JSON 배열로 둡니다.
+     [{ id, ts, at:'YYYY-MM-DD HH:mm:ss', kind:'check'|'uncheck'|'weight'|'add'|'del',
+        wid, name, date:'YYYY-MM-DD', text, note, dev }, ...]  (새 기록이 앞)
+     모든 직원의 기기가 같은 키를 실시간으로 함께 보고, 서버에 올린 updated_at 도
+     '서버 반영 시각' 으로 같이 보여 줍니다.
+  ---------------------------------------------------------------- */
+
+  var remoteUpdated = {}; // 'YYYY-MM-DD:wid' → 서버 updated_at (ISO)
+
+  function stampNow(d) {
+    var n = d || new Date();
+    return n.getFullYear() + '-' + pad2(n.getMonth() + 1) + '-' + pad2(n.getDate()) + ' ' +
+           pad2(n.getHours()) + ':' + pad2(n.getMinutes()) + ':' + pad2(n.getSeconds());
+  }
+
+  function deviceLabel() {
+    try {
+      var ua = String(navigator.userAgent || '');
+      if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return '휴대폰';
+      if (/Macintosh|Windows|Linux|CrOS/i.test(ua)) return 'PC';
+    } catch (e) { /* ignore */ }
+    return '';
+  }
+
+  function readAudit() {
+    var out = [];
+    try {
+      var raw = LS.getItem(AUDIT_KEY);
+      if (!raw) return out;
+      var parsed = JSON.parse(raw);
+      if (Object.prototype.toString.call(parsed) !== '[object Array]') return out;
+      out = parsed.filter(function (e) {
+        return e && typeof e === 'object' && e.at && e.text;
+      });
+    } catch (e) { out = []; }
+    return out;
+  }
+
+  function logAudit(entry) {
+    var e = entry || {};
+    e.id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    e.ts = Date.now();
+    e.at = stampNow();
+    e.dev = deviceLabel();
+    if (e.note == null) e.note = '';
+
+    var list = readAudit();
+    list.unshift(e);
+    storeSet(AUDIT_KEY, JSON.stringify(list.slice(0, AUDIT_MAX)));
+    if (auditIsOpen()) renderAudit();
+  }
+
+  function workerName(wid) {
+    var w = workerById(wid);
+    return w ? w.name : String(wid || '');
+  }
+
+  // 기기와 서버가 각각 들고 있는 기록을 id 기준으로 합칩니다(기록은 지우지 않고 더하기만).
+  function mergeAudit(remote) {
+    var seen = {};
+    var out = [];
+
+    readAudit().concat(remote || []).forEach(function (e) {
+      if (!e || typeof e !== 'object' || !e.id || !e.at || !e.text) return;
+      var id = String(e.id);
+      if (seen[id]) return;
+      seen[id] = true;
+      out.push(e);
+    });
+
+    out.sort(function (a, b) {
+      var x = Number(a.ts) || 0;
+      var y = Number(b.ts) || 0;
+      if (x !== y) return y - x;
+      return String(b.at).localeCompare(String(a.at));
+    });
+
+    return out.slice(0, AUDIT_MAX);
+  }
+
+  function parseAuditRaw(raw) {
+    try {
+      var arr = JSON.parse(String(raw == null ? '' : raw));
+      if (Object.prototype.toString.call(arr) !== '[object Array]') return [];
+      return arr;
+    } catch (e) { return []; }
+  }
 
   /* ---------- shared storage: Supabase + local cache ---------- */
 
@@ -2762,10 +3082,21 @@
     var body = dk + ':' + wid;
     if (!state.att.has(body)) return;
     var g = normalizeWeight(w);
+    var before = bodyWeight(body);
     var note = state.notes[body] || '';
     storeSet('att:' + body, attValue(g, note));
     if (g === HALF) state.weights[body] = HALF;
     else delete state.weights[body];
+    if (g !== before) {
+      logAudit({
+        kind: 'weight',
+        wid: wid,
+        name: workerName(wid),
+        date: dk,
+        text: '공수 변경 (' + fmtG(before) + ' → ' + fmtG(g) + '공수)',
+        note: note
+      });
+    }
   }
 
   function setAtt(dk, wid, want, note, w) {
@@ -2789,11 +3120,29 @@
       if (g === HALF) state.weights[body] = HALF;
       else delete state.weights[body];
       if (dk === dateKey(state.cursor)) state.stampId = wid;
+      logAudit({
+        kind: 'check',
+        wid: wid,
+        name: workerName(wid),
+        date: dk,
+        text: '출근 등록 (' + weightText(g) + ')',
+        note: rec.note
+      });
     } else {
+      var wasW = bodyWeight(body);
+      var wasNote = state.notes[body] || '';
       storeDel(key);
       state.att.delete(body);
       delete state.notes[body];
       delete state.weights[body];
+      logAudit({
+        kind: 'uncheck',
+        wid: wid,
+        name: workerName(wid),
+        date: dk,
+        text: '출근 취소 (' + weightText(wasW) + ')',
+        note: wasNote
+      });
     }
   }
 
@@ -3319,6 +3668,7 @@
     renderYearTable();
     renderRange();
     if (calIsOpen()) renderCal();
+    if (auditIsOpen()) renderAudit();
   }
 
   /* ---------- navigation ---------- */
@@ -3594,12 +3944,22 @@
       return Math.max(mx, num(w.order, 0));
     }, 0) + 1;
 
+    var savedName = name.slice(0, 12);
+
     storeSet('worker:' + id, JSON.stringify({
       id: id,
-      name: name.slice(0, 12),
+      name: savedName,
       color: safeColor(state.newColor),
       order: order
     }));
+
+    logAudit({
+      kind: 'add',
+      wid: id,
+      name: savedName,
+      date: '',
+      text: '직원 추가'
+    });
 
     input.value = '';
     closeAdd();
@@ -3608,6 +3968,7 @@
   }
 
   function deleteWorker(wid) {
+    var who = workerById(wid);
     var keys = [];
     var i;
     for (i = 0; i < LS.length; i++) {
@@ -3622,6 +3983,13 @@
     }
     keys.forEach(function (k) { storeDel(k); });
     state.confirmId = null;
+    logAudit({
+      kind: 'del',
+      wid: wid,
+      name: who ? who.name : String(wid || ''),
+      date: '',
+      text: '직원 삭제' + (keys.length > 1 ? ' (출근 기록 ' + (keys.length - 1) + '건 함께 삭제)' : '')
+    });
     reload();
     renderAll({});
   }
@@ -4138,7 +4506,7 @@
 
     RL.client
       .from('attendance_kv')
-      .select('key,value')
+      .select('key,value,updated_at')
       .then(function (res) {
         RL.loading = false;
 
@@ -4182,15 +4550,27 @@
 
     drop.forEach(function (k) { LS.removeItem(k); });
 
+    var updated = {};
+
     rows.forEach(function (r) {
       if (!r || !r.key || r.value == null) return;
-      if (!/^(att:|worker:)/.test(String(r.key))) return;
-      LS.setItem(String(r.key), String(r.value));
+      var key = String(r.key);
+
+      if (key === AUDIT_KEY) {
+        LS.setItem(AUDIT_KEY, JSON.stringify(mergeAudit(parseAuditRaw(r.value))));
+        return;
+      }
+
+      if (!/^(att:|worker:)/.test(key)) return;
+      LS.setItem(key, String(r.value));
+      if (key.indexOf('att:') === 0 && r.updated_at) updated[key.slice(4)] = String(r.updated_at);
     });
+
+    remoteUpdated = updated;
 
     // Anything this device changed while it could not reach the server still wins locally.
     RL.pending.forEach(function (op) {
-      if (!/^(att:|worker:)/.test(op.key)) return;
+      if (op.key !== AUDIT_KEY && !/^(att:|worker:)/.test(op.key)) return;
       if (op.type === 'del') LS.removeItem(op.key);
       else LS.setItem(op.key, op.value);
     });
@@ -4202,16 +4582,23 @@
     var key = p.eventType === 'DELETE' ? (p.old && p.old.key) : (p.new && p.new.key);
     key = key == null ? '' : String(key);
 
-    if (!/^(att:|worker:)/.test(key)) return;
+    if (key !== AUDIT_KEY && !/^(att:|worker:)/.test(key)) return;
 
     if (p.eventType === 'DELETE') {
       LS.removeItem(key);
+      if (key.indexOf('att:') === 0) delete remoteUpdated[key.slice(4)];
     } else if (p.new && p.new.value != null) {
-      LS.setItem(key, String(p.new.value));
+      if (key === AUDIT_KEY) {
+        LS.setItem(AUDIT_KEY, JSON.stringify(mergeAudit(parseAuditRaw(p.new.value))));
+      } else {
+        LS.setItem(key, String(p.new.value));
+        if (key.indexOf('att:') === 0 && p.new.updated_at) remoteUpdated[key.slice(4)] = String(p.new.updated_at);
+      }
     } else {
       return;
     }
 
+    if (key === AUDIT_KEY && auditIsOpen()) renderAudit();
     scheduleRender();
   }
 
@@ -4523,6 +4910,173 @@
     state.pendingToggle = null;
   }
 
+  /* ---------- 수정 기록 창 ---------- */
+
+  function auditIsOpen() {
+    var m = document.getElementById('auditModal');
+    return !!(m && !m.hidden);
+  }
+
+  function auditShortTime(at) {
+    var s = String(at || '');
+    if (s.length < 19) return s;
+    return s.slice(5, 7) + '/' + s.slice(8, 10) + ' ' + s.slice(11);
+  }
+
+  function auditDayLabel(day) {
+    var d = parseYmd(day);
+    if (!d) return day;
+    var diff = dayDiff(d, todayMidnight());
+    var head;
+    if (diff === 0) head = '오늘';
+    else if (diff === 1) head = '어제';
+    else head = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+    return head + ' (' + WD[d.getDay()] + ')';
+  }
+
+  function renderAudit() {
+    var list = document.getElementById('auditList');
+    var empty = document.getElementById('auditEmpty');
+    var oldBox = document.getElementById('auditOld');
+    var oldList = document.getElementById('auditOldList');
+    var sub = document.getElementById('auditSub');
+    if (!list) return;
+
+    var rows = readAudit();
+
+    if (sub) {
+      sub.textContent = RL.enabled
+        ? '직원 모두의 변경이 함께 보여요 · 최근 ' + AUDIT_MAX + '건'
+        : '이 기기에 저장된 기록이에요 · 최근 ' + AUDIT_MAX + '건';
+    }
+
+    if (!rows.length) {
+      list.hidden = true;
+      list.innerHTML = '';
+      if (empty) empty.hidden = false;
+    } else {
+      list.hidden = false;
+      if (empty) empty.hidden = true;
+
+      var html = '';
+      var lastDay = '';
+
+      rows.forEach(function (e) {
+        var at = String(e.at || '');
+        var day = at.slice(0, 10);
+
+        if (day && day !== lastDay) {
+          lastDay = day;
+          html += '<li class="audit-day">' + esc(auditDayLabel(day)) + '</li>';
+        }
+
+        var target = '';
+        if (e.date) target = ' · ' + esc(mdLabel(String(e.date)));
+
+        html += '<li class="audit-item" data-k="' + esc(e.kind || '') + '" title="' + esc(at) + '">' +
+                  '<div><span class="audit-time">' + esc(auditShortTime(at)) + '</span>' +
+                  (e.dev ? '<span class="audit-dev">' + esc(e.dev) + '</span>' : '') + '</div>' +
+                  '<p class="audit-main"><b>' + esc(e.name || '') + '</b>' + target +
+                    ' <span class="audit-what">' + esc(e.text || '') + '</span></p>' +
+                  (e.note ? '<p class="audit-note">' + esc(e.note) + '</p>' : '') +
+                '</li>';
+      });
+
+      list.innerHTML = html;
+    }
+
+    // 서버 반영 시각 — 이 업데이트 전에 저장된 기록의 마지막 updated_at
+    if (!oldBox || !oldList) return;
+
+    var known = {};
+    rows.forEach(function (e) {
+      if (e.kind === 'check' || e.kind === 'uncheck' || e.kind === 'weight') {
+        if (e.date && e.wid) known[String(e.date) + ':' + String(e.wid)] = true;
+      }
+    });
+
+    var olds = [];
+    state.att.forEach(function (body) {
+      if (known[body]) return;
+      var iso = remoteUpdated[body];
+      if (!iso) return;
+      olds.push({ body: body, iso: iso });
+    });
+
+    olds.sort(function (a, b) { return a.iso < b.iso ? 1 : (a.iso > b.iso ? -1 : 0); });
+
+    if (!olds.length) {
+      oldBox.hidden = true;
+      oldList.innerHTML = '';
+      return;
+    }
+
+    oldBox.hidden = false;
+    oldList.innerHTML = olds.slice(0, 12).map(function (o) {
+      var dk = o.body.slice(0, 10);
+      var wid = o.body.slice(11);
+      var d = new Date(o.iso);
+      var when = isNaN(d.getTime()) ? '' : auditShortTime(stampNow(d));
+      return '<li><span>' + esc(mdLabel(dk)) + ' ' + esc(workerName(wid)) + '</span>' + esc(when) + '</li>';
+    }).join('');
+  }
+
+  function openAudit() {
+    var m = document.getElementById('auditModal');
+    var btn = document.getElementById('auditBtn');
+    if (!m) return;
+
+    renderAudit();
+    m.hidden = false;
+    document.body.classList.add('modal-open');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+
+    setTimeout(function () {
+      var x = document.getElementById('auditClose');
+      if (x) { try { x.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+    }, 40);
+  }
+
+  function closeAudit() {
+    var m = document.getElementById('auditModal');
+    var btn = document.getElementById('auditBtn');
+    if (!m || m.hidden) return;
+
+    m.hidden = true;
+    var confirmBox = document.getElementById('confirmModal');
+    var calBox = document.getElementById('calModal');
+    if ((!confirmBox || confirmBox.hidden) && (!calBox || calBox.hidden)) {
+      document.body.classList.remove('modal-open');
+    }
+    if (btn) {
+      btn.setAttribute('aria-expanded', 'false');
+      try { btn.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    }
+  }
+
+  function bindAudit() {
+    var btn = document.getElementById('auditBtn');
+    var scrim = document.getElementById('auditModal');
+    if (!btn || !scrim) return;
+
+    btn.addEventListener('click', openAudit);
+
+    var x = document.getElementById('auditClose');
+    if (x) x.addEventListener('click', closeAudit);
+
+    var done = document.getElementById('auditDone');
+    if (done) done.addEventListener('click', closeAudit);
+
+    scrim.addEventListener('click', function (e) {
+      if (e.target === scrim) closeAudit();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (scrim.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); closeAudit(); }
+    });
+  }
+
   function bindModal() {
     var scrim = document.getElementById('confirmModal');
     if (!scrim) return;
@@ -4590,6 +5144,7 @@
   bind();
   bindLock();
   bindModal();
+  bindAudit();
   bindCal();
   loadPending();
   renderPin();
